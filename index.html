@@ -1,0 +1,367 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0712">
+<title>RBSHOP — TTD Universe</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #0b0712;
+  color: #fff;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  height: 75px;
+  padding: 0 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #120c1d;
+  border-bottom: 1px solid #38204e;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: 900;
+  color: #b45aff;
+}
+
+.logo span {
+  color: white;
+}
+
+nav {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+nav a {
+  color: #ddd;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+nav a:hover {
+  color: #c084fc;
+}
+
+.hero {
+  min-height: 360px;
+  padding: 85px 20px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at center,
+    #482078 0%, #1c102e 48%, #0b0712 100%);
+}
+
+.hero h1 {
+  font-size: clamp(35px, 8vw, 65px);
+  margin-bottom: 18px;
+}
+
+.hero h1 span {
+  color: #c084fc;
+}
+
+.hero p {
+  color: #d1c3df;
+  line-height: 1.7;
+}
+
+.btn {
+  display: inline-block;
+  padding: 14px 25px;
+  margin-top: 25px;
+  background: #922ce0;
+  border-radius: 9px;
+  color: white;
+  font-weight: bold;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: #ad50ff;
+}
+
+.container {
+  max-width: 1150px;
+  margin: auto;
+  padding: 45px 20px;
+}
+
+h2 {
+  font-size: 28px;
+  margin-bottom: 25px;
+}
+
+h2 span {
+  color: #b45aff;
+}
+
+.search {
+  width: 100%;
+  padding: 15px;
+  background: #171020;
+  border: 1px solid #49305e;
+  border-radius: 10px;
+  color: white;
+  font-size: 16px;
+  outline: none;
+  margin-bottom: 18px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 25px;
+}
+
+.filters button {
+  background: #21152f;
+  border: 1px solid #49305e;
+  color: white;
+  border-radius: 8px;
+  padding: 11px 17px;
+  cursor: pointer;
+}
+
+.filters button.active {
+  background: #8e2bd7;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit, minmax(210px, 1fr)
+  );
+  gap: 18px;
+}
+
+.card {
+  background: #171020;
+  border: 1px solid #39254d;
+  border-radius: 14px;
+  padding: 15px;
+  transition: .2s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: #b45aff;
+}
+
+.unit-image {
+  height: 160px;
+  border-radius: 10px;
+  background: linear-gradient(135deg,#452064,#171020);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 55px;
+  margin-bottom: 15px;
+}
+
+.card h3 {
+  margin-bottom: 9px;
+}
+
+.rarity {
+  color: #c084fc;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+.details {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 8px;
+  background: #7426ad;
+  color: white;
+  cursor: pointer;
+}
+
+.details:hover {
+  background: #963be0;
+}
+
+.empty {
+  color: #aaa;
+  padding: 20px 0;
+}
+
+footer {
+  text-align: center;
+  padding: 35px 15px;
+  border-top: 1px solid #39254d;
+  color: #94869f;
+  line-height: 2;
+}
+
+@media(max-width: 520px) {
+  header {
+    padding: 0 15px;
+  }
+
+  nav {
+    gap: 10px;
+  }
+
+  nav a {
+    font-size: 12px;
+  }
+
+  .logo {
+    font-size: 22px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 10px;
+  }
+
+  .unit-image {
+    height: 110px;
+  }
+
+  .card {
+    padding: 10px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">RB<span>SHOP</span></div>
+  <nav>
+    <a href="#home">Главная</a>
+    <a href="#catalog">Каталог</a>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <h1>WELCOME TO <span>RBSHOP</span></h1>
+  <p>Explore the Toilet Tower Defense Universe</p>
+  <p>Твой фан-каталог игровых юнитов.</p>
+  <a href="#catalog" class="btn">ОТКРЫТЬ КАТАЛОГ</a>
+</section>
+
+<main class="container" id="catalog">
+
+  <h2>НАШ <span>КАТАЛОГ</span></h2>
+
+  <input
+    id="search"
+    class="search"
+    placeholder="🔍 Поиск юнита..."
+  >
+
+  <div class="filters">
+    <button class="active" data-filter="Все">Все</button>
+    <button data-filter="Mythic">Mythic</button>
+    <button data-filter="Godly">Godly</button>
+    <button data-filter="Legendary">Legendary</button>
+  </div>
+
+  <div class="grid" id="unitGrid"></div>
+
+</main>
+
+<footer>
+  <div class="logo">RBSHOP</div>
+  <p>Toilet Tower Defense Fan Project</p>
+  <p>Неофициальный фан-проект, не связанный с Roblox.</p>
+  <p>© 2026 RBSHOP</p>
+</footer>
+
+<script>
+const units = [
+  {name:"Titan Cameraman",rarity:"Mythic",icon:"📷"},
+  {name:"Titan TV Man",rarity:"Mythic",icon:"📺"},
+  {name:"Titan Speakerman",rarity:"Legendary",icon:"🔊"},
+  {name:"Upgraded Titan",rarity:"Godly",icon:"⚡"},
+  {name:"Camera Unit",rarity:"Legendary",icon:"🎥"},
+  {name:"TV Unit",rarity:"Mythic",icon:"📺"}
+];
+
+let activeFilter = "Все";
+
+const grid = document.getElementById("unitGrid");
+const search = document.getElementById("search");
+
+function render() {
+  const query = search.value.toLowerCase();
+
+  const result = units.filter(unit => {
+    return unit.name.toLowerCase().includes(query) &&
+      (activeFilter === "Все" ||
+       unit.rarity === activeFilter);
+  });
+
+  grid.innerHTML = "";
+
+  if (!result.length) {
+    grid.innerHTML =
+      '<p class="empty">Юниты не найдены.</p>';
+    return;
+  }
+
+  result.forEach(unit => {
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const image = document.createElement("div");
+    image.className = "unit-image";
+    image.textContent = unit.icon;
+
+    const name = document.createElement("h3");
+    name.textContent = unit.name;
+
+    const rarity = document.createElement("p");
+    rarity.className = "rarity";
+    rarity.textContent = unit.rarity;
+
+    card.append(image, name, rarity);
+    grid.appendChild(card);
+  });
+}
+
+document.querySelectorAll(".filters button")
+.forEach(button => {
+  button.addEventListener("click", () => {
+    activeFilter = button.dataset.filter;
+
+    document.querySelectorAll(".filters button")
+    .forEach(b => b.classList.remove("active"));
+
+    button.classList.add("active");
+    render();
+  });
+});
+
+search.addEventListener("input", render);
+
+render();
+</script>
+
+</body>
+</html>

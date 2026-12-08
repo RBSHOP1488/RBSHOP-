@@ -293,7 +293,16 @@ footer {
   <p>© 2026 RBSHOP</p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = "https://xkyjsrsijebtvdwlvval.supabase.co";
+const SUPABASE_KEY = "ТВОЙ_PUBLISHABLE_KEY";
+
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
 const units = [
   {name:"Titan Cameraman",rarity:"Mythic",icon:"📷"},
   {name:"Titan TV Man",rarity:"Mythic",icon:"📺"},

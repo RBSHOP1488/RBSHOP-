@@ -293,8 +293,17 @@ footer {
   <p>© 2026 RBSHOP</p>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
+const SUPABASE_URL = "...";
+const SUPABASE_KEY = "...";
+
+let supabase = null;
+
+if (window.supabase) {
+  supabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+}
 const SUPABASE_URL = "https://xkyjsrsijebtvdwlvval.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";
 

@@ -85,27 +85,38 @@ nav a:hover {
 .hero-logo {
   position: relative;
   display: inline-block;
-  padding: 18px 10px 0;
+  padding: 18px 12px;
+}
+
+.hero-logo-text {
+  position: relative;
+  z-index: 2;
 }
 
 .hero-garland {
   position: absolute;
-  top: -5px;
-  left: 0;
-  width: 100%;
-  height: 35px;
+  inset: -5px;
+  width: calc(100% + 10px);
+  height: calc(100% + 10px);
   overflow: visible;
   pointer-events: none;
 }
 
 .hero-garland path {
   fill: none;
-  stroke: #79618d;
-  stroke-width: 2;
+  stroke: #a88bbd;
+  stroke-width: 2.5;
   stroke-linecap: round;
   filter: drop-shadow(0 0 4px #c084fc);
 }
-  
+
+.hero-garland-back {
+  z-index: 1;
+}
+
+.hero-garland-front {
+  z-index: 3;
+}
 
 .btn {
   display: inline-block;
@@ -392,24 +403,25 @@ footer {
 <section class="hero" id="home">
   
 <h1>WELCOME TO
-  <span class="hero-logo">
-    
-<svg class="hero-garland" viewBox="0 0 300 90">
-  <path d="M15 45 C15 12 55 5 150 7 C245 5 285 12 285 45 C285 78 245 85 150 83 C55 85 15 78 15 45"/>
+<span class="hero-logo">
+  <svg class="hero-garland hero-garland-back" viewBox="0 0 320 100">
+    <path d="M5 48 C35 0 55 95 85 48 S145 0 165 48 S225 95 245 48 S290 0 315 48"/>
+    <circle class="bulb" cx="25" cy="25" r="4" fill="#ff3333"/>
+    <circle class="bulb" cx="65" cy="70" r="4" fill="#33ff77"/>
+    <circle class="bulb" cx="105" cy="25" r="4" fill="#3388ff"/>
+    <circle class="bulb" cx="145" cy="70" r="4" fill="#ffff33"/>
+  </svg>
 
-  <circle class="bulb" cx="45" cy="15" r="4" fill="#ff3333"/>
-  <circle class="bulb" cx="115" cy="7" r="4" fill="#33ff77"/>
-  <circle class="bulb" cx="190" cy="7" r="4" fill="#3388ff"/>
-  <circle class="bulb" cx="260" cy="18" r="4" fill="#ffff33"/>
-  <circle class="bulb" cx="285" cy="50" r="4" fill="#ff33cc"/>
-  <circle class="bulb" cx="220" cy="82" r="4" fill="#33ffff"/>
-  <circle class="bulb" cx="130" cy="83" r="4" fill="#ff8833"/>
-  <circle class="bulb" cx="45" cy="75" r="4" fill="#ff33cc"/>
-  <circle class="bulb" cx="15" cy="45" r="4" fill="#33ff77"/>
-</svg>
-    
-    RBSHOP
-  </span>
+  <span class="hero-logo-text">RBSHOP</span>
+
+  <svg class="hero-garland hero-garland-front" viewBox="0 0 320 100">
+    <path d="M5 48 C35 95 55 0 85 48 S145 95 165 48 S225 0 245 48 S290 95 315 48"/>
+    <circle class="bulb" cx="185" cy="25" r="4" fill="#ff33cc"/>
+    <circle class="bulb" cx="225" cy="70" r="4" fill="#33ffff"/>
+    <circle class="bulb" cx="265" cy="25" r="4" fill="#ff8833"/>
+    <circle class="bulb" cx="300" cy="65" r="4" fill="#33ff77"/>
+  </svg>
+</span>
 </h1>
   
   <p>Explore the Toilet Tower Defense Universe</p>

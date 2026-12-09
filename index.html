@@ -226,7 +226,29 @@ h2 span {
   font-size: 13px;
   margin-bottom: 14px;
 }
+.unit-prices {
+  background: #21152f;
+  border: 1px solid #49305e;
+  border-radius: 8px;
+  padding: 10px;
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 1.8;
+}
 
+.unit-prices strong {
+  color: #c084fc;
+}
+
+.unit-availability {
+  font-size: 13px;
+  margin: 10px 0;
+  color: #4ade80;
+}
+
+.unit-availability.unavailable {
+  color: #ff7070;
+}
 .details {
   width: 100%;
   padding: 11px;
@@ -620,6 +642,7 @@ let activeFilter = "Все";
 const grid = document.getElementById("unitGrid");
 const search = document.getElementById("search");
 
+
 function render() {
   const query = search.value.toLowerCase();
 
@@ -631,8 +654,7 @@ function render() {
   grid.innerHTML = "";
 
   if (!result.length) {
-    grid.innerHTML =
-      '<p class="empty">В базе пока нет юнитов.</p>';
+    grid.innerHTML = '<p class="empty">В базе пока нет юнитов.</p>';
     return;
   }
 
@@ -678,20 +700,38 @@ function render() {
     rarity.className = "rarity";
     rarity.textContent = unit.rarity;
 
+    const prices = document.createElement("div");
+    prices.className = "unit-prices";
+    prices.innerHTML = `
+      <strong>Цена:</strong><br>
+      🇺🇦 ${unit.price_uah != null ? Number(unit.price_uah).toFixed(2) + " грн" : "Не указана"}<br>
+      🇷🇺 ${unit.price_rub != null ? Number(unit.price_rub).toFixed(2) + " ₽" : "Не указана"}<br>
+      🇺🇸 ${unit.price_usd != null ? "$" + Number(unit.price_usd).toFixed(2) : "Не указана"}
+    `;
+
+    const availability = document.createElement("p");
+    availability.className = "unit-availability";
+
+    if (unit.availability === false) {
+      availability.textContent = "✖ Нет в наличии";
+      availability.classList.add("unavailable");
+    } else {
+      availability.textContent = "✔ В наличии";
+    }
+
     const addButton = document.createElement("button");
-addButton.className = "details";
-addButton.textContent = unit.availability === false
-  ? "Нет в наличии"
-  : "🛒 В корзину";
+    addButton.className = "details";
+    addButton.textContent = unit.availability === false
+      ? "Нет в наличии"
+      : "🛒 В корзину";
+    addButton.disabled = unit.availability === false;
+    addButton.onclick = () => addToCart(unit.id);
 
-addButton.disabled = unit.availability === false;
-
-addButton.onclick = () => addToCart(unit.id);
-
-card.append(image, name, rarity, addButton);
+    card.append(image, name, rarity, prices, availability, addButton);
     grid.appendChild(card);
   });
 }
+  
 
 async function loadUnits() {
   grid.innerHTML = '<p class="empty">Загрузка юнитов...</p>';

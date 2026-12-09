@@ -481,9 +481,131 @@ footer {
   <p>Неофициальный фан-проект, не связанный с Roblox.</p>
   <p>© 2026 RBSHOP</p>
 </footer>
+  <button id="openCart" class="btn" style="
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  margin: 0;
+">
+  🛒 Корзина (<span id="cartCount">0</span>)
+  </button>
+  <div id="cartModal" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:300;
+  background:rgba(0,0,0,.8);
+  padding:20px;
+">
+  <div style="
+    max-width:500px;
+    margin:50px auto;
+    padding:20px;
+    background:#171020;
+    border:1px solid #b45aff;
+    border-radius:14px;
+    color:white;
+  ">
+    <h2>🛒 Корзина</h2>
+    <div id="cartItems"></div>
+    <p id="cartTotal"></p>
+    <button id="clearCart" class="btn">Очистить</button>
+    <button id="closeCart" class="btn">Закрыть</button>
+  </div>
+  </div>
 
 
 <script>
+  let cart = JSON.parse(localStorage.getItem("rbshop_cart") || "{}");
+
+function saveCart() {
+  localStorage.setItem("rbshop_cart", JSON.stringify(cart));
+  updateCart();
+}
+
+function addToCart(id) {
+  const unit = units.find(u => u.id === id);
+
+  if (!unit || unit.availability === false) return;
+
+  cart[id] = (cart[id] || 0) + 1;
+  saveCart();
+}
+
+function changeQuantity(id, amount) {
+  cart[id] = (cart[id] || 0) + amount;
+
+  if (cart[id] <= 0) delete cart[id];
+
+  saveCart();
+}
+
+function removeFromCart(id) {
+  delete cart[id];
+  saveCart();
+}
+
+function updateCart() {
+  const items = document.getElementById("cartItems");
+  const count = document.getElementById("cartCount");
+  const total = document.getElementById("cartTotal");
+
+  if (!items || !count || !total) return;
+  if (typeof units === "undefined") return;
+
+  items.innerHTML = "";
+  let quantity = 0;
+  let uah = 0, rub = 0, usd = 0;
+
+  for (const id in cart) {
+    const unit = units.find(u => String(u.id) === String(id));
+    if (!unit) continue;
+
+    const q = cart[id];
+    quantity += q;
+    uah += (Number(unit.price_uah) || 0) * q;
+    rub += (Number(unit.price_rub) || 0) * q;
+    usd += (Number(unit.price_usd) || 0) * q;
+
+    const line = document.createElement("p");
+    line.textContent = `${unit.name} × ${q} — `;
+
+    const minus = document.createElement("button");
+    minus.textContent = "−";
+    minus.onclick = () => changeQuantity(id, -1);
+
+    const plus = document.createElement("button");
+    plus.textContent = "+";
+    plus.onclick = () => changeQuantity(id, 1);
+
+    const remove = document.createElement("button");
+    remove.textContent = "Удалить";
+    remove.onclick = () => removeFromCart(id);
+
+    line.append(minus, plus, remove);
+    items.appendChild(line);
+  }
+
+  count.textContent = quantity;
+  total.textContent =
+    `Итого: ${uah.toFixed(2)} грн | ${rub.toFixed(2)} ₽ | $${usd.toFixed(2)}`;
+}
+
+document.getElementById("openCart").onclick = () => {
+  document.getElementById("cartModal").style.display = "block";
+  updateCart();
+};
+
+document.getElementById("closeCart").onclick = () => {
+  document.getElementById("cartModal").style.display = "none";
+};
+
+document.getElementById("clearCart").onclick = () => {
+  cart = {};
+  saveCart();
+};
 const SUPABASE_URL = "https://xkyjsrsijebtvdwlvval.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";
 
@@ -556,7 +678,17 @@ function render() {
     rarity.className = "rarity";
     rarity.textContent = unit.rarity;
 
-    card.append(image, name, rarity);
+    const addButton = document.createElement("button");
+addButton.className = "details";
+addButton.textContent = unit.availability === false
+  ? "Нет в наличии"
+  : "🛒 В корзину";
+
+addButton.disabled = unit.availability === false;
+
+addButton.onclick = () => addToCart(unit.id);
+
+card.append(image, name, rarity, addButton);
     grid.appendChild(card);
   });
 }
@@ -566,8 +698,7 @@ async function loadUnits() {
 
   const { data, error } = await supabaseClient
     .from("units")
-    .select("id, name, rarity, description, image_url");
-
+    .select("id, name, rarity, description, image_url, availability, price_uah, price_rub, price_usd");
   if (error) {
     console.log("Ошибка Supabase:", error);
     grid.innerHTML =
@@ -576,6 +707,7 @@ async function loadUnits() {
   }
 
   units = data || [];
+  updateCart();
   render();
 }
 

@@ -331,10 +331,6 @@ async function updateOrder(id,newStatus,button){
   loadOrders();
 }
 
-  status.textContent="Статус заявки обновлён.";
-  loadOrders();
-}
-
 document.getElementById("refreshOrders").onclick=loadOrders;
 
 document.getElementById("logoutBtn").onclick=async()=>{

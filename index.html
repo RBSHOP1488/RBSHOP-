@@ -404,6 +404,7 @@ footer {
   border-radius: 8px;
 }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
@@ -482,6 +483,14 @@ footer {
 </footer>
 
 <script>
+  const SUPABASE_URL = "https://xkyjsrsijebtvdwlvval.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+  
 
 
 const units = [

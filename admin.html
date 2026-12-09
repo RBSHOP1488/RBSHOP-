@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RBSHOP — Admin Panel</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:25px;background:#0b0712;color:white;font-family:Arial,sans-serif}
+main{max-width:650px;margin:35px auto;background:#171020;padding:25px;border:1px solid #49305e;border-radius:15px}
+h1{color:#c084fc}
+input,textarea,select{width:100%;padding:13px;margin:8px 0 15px;background:#0b0712;color:white;border:1px solid #49305e;border-radius:8px}
+button{padding:12px 18px;border:0;border-radius:8px;background:#922ce0;color:white;font-weight:bold;cursor:pointer;margin:5px 3px 5px 0}
+button:hover{background:#ad50ff}
+.unit{padding:13px;border:1px solid #49305e;border-radius:9px;margin:10px 0}
+#panel{display:none}
+#status{color:#c084fc;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<main>
+<h1>RBSHOP ADMIN</h1>
+
+<section id="login">
+<h2>Вход администратора</h2>
+<input id="email" type="email" placeholder="Твоя почта">
+<input id="password" type="password" placeholder="Пароль">
+<button id="loginBtn">Войти</button>
+</section>
+
+<section id="panel">
+<h2>Добавить юнита</h2>
+<input id="name" placeholder="Название юнита">
+<select id="rarity">
+<option value="Mythic">Mythic</option>
+<option value="Godly">Godly</option>
+<option value="Legendary">Legendary</option>
+</select>
+<textarea id="description" placeholder="Описание юнита"></textarea>
+<input id="image" placeholder="Ссылка на изображение">
+<button id="addBtn">Добавить юнита</button>
+
+<h2>Юниты в каталоге</h2>
+<div id="units"></div>
+<button id="logoutBtn">Выйти</button>
+</section>
+
+<p id="status"></p>
+</main>
+
+<script>
+const SUPABASE_URL = "https://xkyjsrsijebtvdwlvval.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const login = document.getElementById("login");
+const panel = document.getElementById("panel");
+const status = document.getElementById("status");
+
+async function checkAdmin(){
+  const {data:{user}} = await db.auth.getUser();
+  if(!user){
+    login.style.display="block";
+    panel.style.display="none";
+    return;
+  }
+
+  const {data,error} = await db
+    .from("admins")
+    .select("user_id")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(error || !data){
+    status.textContent="Нет доступа администратора.";
+    await db.auth.signOut();
+    return;
+  }
+
+  login.style.display="none";
+  panel.style.display="block";
+  loadUnits();
+}
+
+document.getElementById("loginBtn").onclick=async()=>{
+  status.textContent="Выполняется вход...";
+  const {error}=await db.auth.signInWithPassword({
+    email:document.getElementById("email").value.trim(),
+    password:document.getElementById("password").value
+  });
+  if(error){
+    status.textContent="Ошибка входа: "+error.message;
+    return;
+  }
+  await checkAdmin();
+};
+
+async function loadUnits(){
+  const box=document.getElementById("units");
+  box.textContent="Загрузка...";
+  const {data,error}=await db.from("units")
+    .select("id,name,rarity,description,image_url")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    box.textContent="Ошибка: "+error.message;
+    return;
+  }
+
+  box.innerHTML="";
+  data.forEach(unit=>{
+    const item=document.createElement("div");
+    item.className="unit";
+    const title=document.createElement("b");
+    title.textContent=unit.name+" — "+unit.rarity;
+    const del=document.createElement("button");
+    del.textContent="Удалить";
+    del.onclick=()=>deleteUnit(unit.id);
+    item.append(title,document.createElement("br"),del);
+    box.appendChild(item);
+  });
+}
+
+document.getElementById("addBtn").onclick=async()=>{
+  const name=document.getElementById("name").value.trim();
+  const rarity=document.getElementById("rarity").value;
+  const description=document.getElementById("description").value.trim();
+  const image_url=document.getElementById("image").value.trim();
+
+  if(!name){
+    status.textContent="Введи название юнита.";
+    return;
+  }
+
+  const {error}=await db.from("units").insert([{
+    name,rarity,description,image_url:image_url||null
+  }]);
+
+  if(error){
+    status.textContent="Ошибка: "+error.message;
+    return;
+  }
+
+  status.textContent="Юнит добавлен!";
+  document.getElementById("name").value="";
+  document.getElementById("description").value="";
+  document.getElementById("image").value="";
+  loadUnits();
+};
+
+async function deleteUnit(id){
+  if(!confirm("Удалить этого юнита?"))return;
+  const {error}=await db.from("units").delete().eq("id",id);
+  if(error){
+    status.textContent="Ошибка удаления: "+error.message;
+    return;
+  }
+  status.textContent="Юнит удалён.";
+  loadUnits();
+}
+
+document.getElementById("logoutBtn").onclick=async()=>{
+  await db.auth.signOut();
+  panel.style.display="none";
+  login.style.display="block";
+  status.textContent="Ты вышел из аккаунта.";
+};
+
+checkAdmin();
+</script>
+</body>
+</html>

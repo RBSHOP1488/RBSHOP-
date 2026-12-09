@@ -11,12 +11,14 @@
 body{margin:0;padding:25px;background:#0b0712;color:white;font-family:Arial,sans-serif}
 main{max-width:650px;margin:35px auto;background:#171020;padding:25px;border:1px solid #49305e;border-radius:15px}
 h1{color:#c084fc}
+h2{margin-top:25px}
 input,textarea,select{width:100%;padding:13px;margin:8px 0 15px;background:#0b0712;color:white;border:1px solid #49305e;border-radius:8px}
 button{padding:12px 18px;border:0;border-radius:8px;background:#922ce0;color:white;font-weight:bold;cursor:pointer;margin:5px 3px 5px 0}
 button:hover{background:#ad50ff}
-.unit{padding:13px;border:1px solid #49305e;border-radius:9px;margin:10px 0}
+.unit{padding:13px;border:1px solid #49305e;border-radius:9px;margin:10px 0;line-height:1.7}
 #panel{display:none}
 #status{color:#c084fc;white-space:pre-wrap}
+small{color:#bba8ca}
 </style>
 </head>
 <body>
@@ -32,18 +34,53 @@ button:hover{background:#ad50ff}
 
 <section id="panel">
 <h2>Добавить юнита</h2>
+
+<label>Название юнита</label>
 <input id="name" placeholder="Название юнита">
+
+<label>Редкость</label>
 <select id="rarity">
+<option value="Common">Common</option>
+<option value="Uncommon">Uncommon</option>
+<option value="Rare">Rare</option>
+<option value="Epic">Epic</option>
+<option value="Legendary">Legendary</option>
 <option value="Mythic">Mythic</option>
 <option value="Godly">Godly</option>
-<option value="Legendary">Legendary</option>
+<option value="Secret">Secret</option>
+<option value="Exclusive">Exclusive</option>
+<option value="Ultimate">Ultimate</option>
 </select>
+
+<label>Описание</label>
 <textarea id="description" placeholder="Описание юнита"></textarea>
-<input id="image" placeholder="Ссылка на изображение">
+
+<label>Ссылка на изображение</label>
+<input id="image" placeholder="https://...">
+
+<h2>Наличие</h2>
+<select id="availability">
+<option value="true">В наличии</option>
+<option value="false">Нет в наличии</option>
+</select>
+
+<h2>Цена</h2>
+<small>Цены отображаются в каталоге. Оплата на сайте не подключена.</small>
+
+<label>Цена в гривнах (₴)</label>
+<input id="price_uah" type="number" min="0" step="0.01" placeholder="Например: 100">
+
+<label>Цена в рублях (₽)</label>
+<input id="price_rub" type="number" min="0" step="0.01" placeholder="Например: 250">
+
+<label>Цена в долларах ($)</label>
+<input id="price_usd" type="number" min="0" step="0.01" placeholder="Например: 3">
+
 <button id="addBtn">Добавить юнита</button>
 
 <h2>Юниты в каталоге</h2>
 <div id="units"></div>
+
 <button id="logoutBtn">Выйти</button>
 </section>
 
@@ -62,6 +99,7 @@ const status = document.getElementById("status");
 
 async function checkAdmin(){
   const {data:{user}} = await db.auth.getUser();
+
   if(!user){
     login.style.display="block";
     panel.style.display="none";
@@ -87,22 +125,40 @@ async function checkAdmin(){
 
 document.getElementById("loginBtn").onclick=async()=>{
   status.textContent="Выполняется вход...";
+
   const {error}=await db.auth.signInWithPassword({
     email:document.getElementById("email").value.trim(),
     password:document.getElementById("password").value
   });
+
   if(error){
     status.textContent="Ошибка входа: "+error.message;
     return;
   }
+
   await checkAdmin();
 };
+
+function getPrice(id){
+  const value=document.getElementById(id).value.trim();
+
+  if(value==="") return null;
+
+  const number=Number(value);
+
+  if(!Number.isFinite(number) || number<0){
+    throw new Error("Цена должна быть неотрицательным числом.");
+  }
+
+  return number;
+}
 
 async function loadUnits(){
   const box=document.getElementById("units");
   box.textContent="Загрузка...";
+
   const {data,error}=await db.from("units")
-    .select("id,name,rarity,description,image_url")
+    .select("id,name,rarity,description,image_url,availability,price_uah,price_rub,price_usd")
     .order("created_at",{ascending:false});
 
   if(error){
@@ -111,17 +167,33 @@ async function loadUnits(){
   }
 
   box.innerHTML="";
+
   data.forEach(unit=>{
     const item=document.createElement("div");
     item.className="unit";
+
     const title=document.createElement("b");
     title.textContent=unit.name+" — "+unit.rarity;
+
+    const info=document.createElement("div");
+    info.textContent=
+      "Наличие: "+(unit.availability ? "В наличии" : "Нет в наличии")+
+      "\nЦена: "+(unit.price_uah ?? "—")+" ₴ | "+
+      (unit.price_rub ?? "—")+" ₽ | "+
+      (unit.price_usd ?? "—")+" $";
+    info.style.whiteSpace="pre-line";
+
     const del=document.createElement("button");
     del.textContent="Удалить";
     del.onclick=()=>deleteUnit(unit.id);
-    item.append(title,document.createElement("br"),del);
+
+    item.append(title,document.createElement("br"),info,del);
     box.appendChild(item);
   });
+
+  if(data.length===0){
+    box.textContent="Пока юнитов нет.";
+  }
 }
 
 document.getElementById("addBtn").onclick=async()=>{
@@ -129,14 +201,35 @@ document.getElementById("addBtn").onclick=async()=>{
   const rarity=document.getElementById("rarity").value;
   const description=document.getElementById("description").value.trim();
   const image_url=document.getElementById("image").value.trim();
+  const availability=document.getElementById("availability").value==="true";
 
   if(!name){
     status.textContent="Введи название юнита.";
     return;
   }
 
+  let price_uah,price_rub,price_usd;
+
+  try{
+    price_uah=getPrice("price_uah");
+    price_rub=getPrice("price_rub");
+    price_usd=getPrice("price_usd");
+  }catch(error){
+    status.textContent=error.message;
+    return;
+  }
+
+  status.textContent="Добавление юнита...";
+
   const {error}=await db.from("units").insert([{
-    name,rarity,description,image_url:image_url||null
+    name,
+    rarity,
+    description,
+    image_url:image_url||null,
+    availability,
+    price_uah,
+    price_rub,
+    price_usd
   }]);
 
   if(error){
@@ -145,19 +238,26 @@ document.getElementById("addBtn").onclick=async()=>{
   }
 
   status.textContent="Юнит добавлен!";
-  document.getElementById("name").value="";
-  document.getElementById("description").value="";
-  document.getElementById("image").value="";
+
+  ["name","description","image","price_uah","price_rub","price_usd"]
+    .forEach(id=>document.getElementById(id).value="");
+
+  document.getElementById("availability").value="true";
+  document.getElementById("rarity").value="Common";
+
   loadUnits();
 };
 
 async function deleteUnit(id){
   if(!confirm("Удалить этого юнита?"))return;
+
   const {error}=await db.from("units").delete().eq("id",id);
+
   if(error){
     status.textContent="Ошибка удаления: "+error.message;
     return;
   }
+
   status.textContent="Юнит удалён.";
   loadUnits();
 }

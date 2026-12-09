@@ -491,16 +491,7 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
   
-
-
-const units = [
-  {name:"Titan Cameraman",rarity:"Mythic",icon:"📷"},
-  {name:"Titan TV Man",rarity:"Mythic",icon:"📺"},
-  {name:"Titan Speakerman",rarity:"Legendary",icon:"🔊"},
-  {name:"Upgraded Titan",rarity:"Godly",icon:"⚡"},
-  {name:"Camera Unit",rarity:"Legendary",icon:"🎥"},
-  {name:"TV Unit",rarity:"Mythic",icon:"📺"}
-];
+let units = [];
 
 let activeFilter = "Все";
 
@@ -558,6 +549,18 @@ document.querySelectorAll(".filters button")
 });
 
 search.addEventListener("input", render);
+  async function loadUnits() {
+  const { data, error } = await supabaseClient
+    .from("units")
+    .select("id, name, rarity, description, image_url");
+
+  if (error) {
+    console.log("Ошибка Supabase:", error);
+    return;
+  }
+
+  units = data || [];
+  loadUnits();
 
 render();
 const snow = document.querySelector(".snow");

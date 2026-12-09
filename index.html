@@ -85,19 +85,22 @@ nav a:hover {
 .hero-logo {
   position: relative;
   display: inline-block;
-  padding: 18px 12px;
+  padding: 20px 8px;
+  isolation: isolate;
 }
 
 .hero-logo-text {
   position: relative;
   z-index: 2;
+  display: inline-block;
 }
 
 .hero-garland {
   position: absolute;
-  inset: -5px;
-  width: calc(100% + 10px);
-  height: calc(100% + 10px);
+  top: -12px;
+  left: -10px;
+  width: calc(100% + 20px);
+  height: calc(100% + 24px);
   overflow: visible;
   pointer-events: none;
 }
@@ -405,21 +408,22 @@ footer {
 <h1>WELCOME TO
 <span class="hero-logo">
   <svg class="hero-garland hero-garland-back" viewBox="0 0 320 100">
-    <path d="M5 48 C35 0 55 95 85 48 S145 0 165 48 S225 95 245 48 S290 0 315 48"/>
-    <circle class="bulb" cx="25" cy="25" r="4" fill="#ff3333"/>
-    <circle class="bulb" cx="65" cy="70" r="4" fill="#33ff77"/>
-    <circle class="bulb" cx="105" cy="25" r="4" fill="#3388ff"/>
-    <circle class="bulb" cx="145" cy="70" r="4" fill="#ffff33"/>
+    <path class="wire" d="M5 58 C35 5 65 5 95 58 S155 105 185 48 S245 -5 315 52"/>
   </svg>
 
   <span class="hero-logo-text">RBSHOP</span>
 
   <svg class="hero-garland hero-garland-front" viewBox="0 0 320 100">
-    <path d="M5 48 C35 95 55 0 85 48 S145 95 165 48 S225 0 245 48 S290 95 315 48"/>
-    <circle class="bulb" cx="185" cy="25" r="4" fill="#ff33cc"/>
-    <circle class="bulb" cx="225" cy="70" r="4" fill="#33ffff"/>
-    <circle class="bulb" cx="265" cy="25" r="4" fill="#ff8833"/>
-    <circle class="bulb" cx="300" cy="65" r="4" fill="#33ff77"/>
+    <path class="wire" d="M28 32 C42 12 55 12 68 30 M112 70 C128 88 142 88 156 68 M202 25 C218 8 232 8 248 27 M278 70 C290 80 300 80 310 65"/>
+
+    <circle class="bulb" cx="25" cy="30" r="4" fill="#ff3333"/>
+    <circle class="bulb" cx="65" cy="20" r="4" fill="#33ff77"/>
+    <circle class="bulb" cx="105" cy="65" r="4" fill="#3388ff"/>
+    <circle class="bulb" cx="145" cy="78" r="4" fill="#ffff33"/>
+    <circle class="bulb" cx="185" cy="45" r="4" fill="#ff33cc"/>
+    <circle class="bulb" cx="225" cy="15" r="4" fill="#33ffff"/>
+    <circle class="bulb" cx="265" cy="45" r="4" fill="#ff8833"/>
+    <circle class="bulb" cx="300" cy="70" r="4" fill="#33ff77"/>
   </svg>
 </span>
 </h1>

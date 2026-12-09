@@ -245,11 +245,48 @@ footer {
     padding: 10px;
   }
 }
+/* NEW YEAR RBSHOP */
+
+.garland {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 24px;
+  z-index: 100;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #ff4545 4px, transparent 5px) 0 8px / 55px 24px,
+    radial-gradient(circle, #ffe45c 4px, transparent 5px) 27px 8px / 55px 24px,
+    radial-gradient(circle, #54ff91 4px, transparent 5px) 14px 17px / 55px 24px;
+  filter: drop-shadow(0 0 5px #ffe45c);
+}
+
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  pointer-events: none;
+  opacity: 0.7;
+  background-image:
+    radial-gradient(3px 3px at 20px 30px, white 99%, transparent),
+    radial-gradient(2px 2px at 80px 120px, white 99%, transparent),
+    radial-gradient(3px 3px at 150px 80px, white 99%, transparent),
+    radial-gradient(2px 2px at 220px 160px, white 99%, transparent);
+  background-size: 250px 200px;
+  animation: snowfall 8s linear infinite;
+}
+
+@keyframes snowfall {
+  from { background-position: 0 0; }
+  to { background-position: 100px 400px; }
+}  
 </style>
 </head>
 
 <body>
-
+<div class="garland"></div>
+<div class="snow"></div>
 <header>
   <div class="logo">RB<span>SHOP</span></div>
   <nav>

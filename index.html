@@ -281,45 +281,22 @@ footer {
   pointer-events: none;
   overflow: hidden;
 }
-
-.snow::before,
-.snow::after {
-  content: "❄  •   ❅    ❄  •   ❅    ❄";
-  position: absolute;
-  top: -50px;
-  left: 0;
-  width: 100%;
-  color: white;
-  font-size: 20px;
-  letter-spacing: 20px;
-  opacity: 0.7;
-  animation: snowfall 12s linear infinite;
-}
-
-.snow::after {
-  font-size: 13px;
-  opacity: 0.45;
-  animation-duration: 19s;
-  animation-delay: -7s;
-}
-
-@keyframes snowfall {
-  from { transform: translateY(-50px); }
-  to { transform: translateY(110vh); }
-}
-
 .snow span {
   position: absolute;
   top: -30px;
-  animation: fall linear infinite;
   pointer-events: none;
+  animation: fall linear infinite;
 }
 
 @keyframes fall {
+  from {
+    transform: translateY(-30px) rotate(0deg);
+  }
   to {
     transform: translateY(110vh) rotate(360deg);
   }
 }
+
 
 </style>
 </head>
@@ -440,6 +417,20 @@ document.querySelectorAll(".filters button")
 search.addEventListener("input", render);
 
 render();
+const snow = document.querySelector(".snow");
+
+for (let i = 0; i < 55; i++) {
+  const flake = document.createElement("span");
+
+  flake.textContent = "❄";
+  flake.style.left = Math.random() * 100 + "%";
+  flake.style.fontSize = (10 + Math.random() * 16) + "px";
+  flake.style.opacity = 0.3 + Math.random() * 0.7;
+  flake.style.animationDuration = (6 + Math.random() * 10) + "s";
+  flake.style.animationDelay = (Math.random() * -15) + "s";
+
+  snow.appendChild(flake);
+}  
 </script>
 
 </body>

@@ -260,18 +260,44 @@ footer {
     radial-gradient(ellipse at 50% 0%, transparent 65%, #222 67%, transparent 72%);
 }
 
-.garland::before {
-  content: "🔴 🟡 🟢 🔵 🔴 🟡 🟢 🔵 🔴 🟡 🟢 🔵";
-  display: block;
-  text-align: center;
-  font-size: 23px;
-  letter-spacing: 7px;
-  animation: lights 1.5s infinite alternate;
+/* NEW CHRISTMAS GARLAND */
+
+.garland {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 65px;
+  z-index: 100;
+  pointer-events: none;
+  overflow: hidden;
 }
 
-@keyframes lights {
-  from { filter: brightness(0.7); }
-  to { filter: brightness(1.8) drop-shadow(0 0 8px white); }
+.garland svg {
+  width: 100%;
+  height: 65px;
+  overflow: visible;
+}
+
+.garland path {
+  fill: none;
+  stroke: #29202f;
+  stroke-width: 3;
+}
+
+.bulb {
+  animation: bulbGlow 1.2s infinite alternate;
+}
+
+@keyframes bulbGlow {
+  from {
+    opacity: 0.45;
+    filter: brightness(0.7);
+  }
+  to {
+    opacity: 1;
+    filter: brightness(1.8) drop-shadow(0 0 7px currentColor);
+  }
 }
 
 .snow {

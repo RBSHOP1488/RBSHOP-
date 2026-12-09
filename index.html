@@ -829,11 +829,14 @@ document.getElementById("submitOrder").onclick = async () => {
 
     if (error) throw error;
 
-    alert("Заявка отправлена! Номер: " + data.id);
-    cart = {};
-    saveCart();
-    document.getElementById("robloxUsername").value = "";
-    document.getElementById("cartModal").style.display = "none";
+    const totalUAH = Object.entries(cart).reduce((sum, [id, quantity]) => {
+  const unit = units.find(u => String(u.id) === String(id));
+  return sum + (Number(unit?.price_uah) || 0) * quantity;
+}, 0);
+
+window.location.href =
+  "payment.html?id=" + encodeURIComponent(data.id) +
+  "&total=" + encodeURIComponent(totalUAH.toFixed(2));
   } catch (error) {
     console.error(error);
     alert("Не удалось отправить заявку. Попробуй позже.");

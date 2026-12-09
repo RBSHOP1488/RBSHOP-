@@ -482,17 +482,17 @@ footer {
   <p>© 2026 RBSHOP</p>
 </footer>
 
+
 <script>
-  const SUPABASE_URL = "https://xkyjsrsijebtvdwlvval.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";
+const SUPABASE_URL = "https://xkyjsrsijebtvdwlvval.supabase.co";
+const SUPABASE_KEY = "ТВОЙ_PUBLISHABLE_KEY";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
-  
-let units = [];
 
+let units = [];
 let activeFilter = "Все";
 
 const grid = document.getElementById("unitGrid");
@@ -503,15 +503,14 @@ function render() {
 
   const result = units.filter(unit => {
     return unit.name.toLowerCase().includes(query) &&
-      (activeFilter === "Все" ||
-       unit.rarity === activeFilter);
+      (activeFilter === "Все" || unit.rarity === activeFilter);
   });
 
   grid.innerHTML = "";
 
   if (!result.length) {
     grid.innerHTML =
-      '<p class="empty">Юниты не найдены.</p>';
+      '<p class="empty">В базе пока нет юнитов.</p>';
     return;
   }
 
@@ -521,7 +520,34 @@ function render() {
 
     const image = document.createElement("div");
     image.className = "unit-image";
-    image.textContent = unit.icon;
+
+    const icons = {
+      "Titan Cameraman": "📷",
+      "Titan TV Man": "📺",
+      "Titan Speakerman": "🔊",
+      "Upgraded Titan": "⚡",
+      "Camera Unit": "🎥",
+      "TV Unit": "📺"
+    };
+
+    image.textContent = icons[unit.name] || "🧩";
+
+    if (unit.image_url) {
+      const photo = document.createElement("img");
+      photo.src = unit.image_url;
+      photo.alt = unit.name;
+      photo.style.width = "100%";
+      photo.style.height = "100%";
+      photo.style.objectFit = "contain";
+
+      photo.onerror = () => {
+        photo.remove();
+        image.textContent = icons[unit.name] || "🧩";
+      };
+
+      image.innerHTML = "";
+      image.appendChild(photo);
+    }
 
     const name = document.createElement("h3");
     name.textContent = unit.name;
@@ -533,6 +559,24 @@ function render() {
     card.append(image, name, rarity);
     grid.appendChild(card);
   });
+}
+
+async function loadUnits() {
+  grid.innerHTML = '<p class="empty">Загрузка юнитов...</p>';
+
+  const { data, error } = await supabaseClient
+    .from("units")
+    .select("id, name, rarity, description, image_url");
+
+  if (error) {
+    console.log("Ошибка Supabase:", error);
+    grid.innerHTML =
+      '<p class="empty">Ошибка загрузки каталога.</p>';
+    return;
+  }
+
+  units = data || [];
+  render();
 }
 
 document.querySelectorAll(".filters button")
@@ -549,20 +593,8 @@ document.querySelectorAll(".filters button")
 });
 
 search.addEventListener("input", render);
-  async function loadUnits() {
-  const { data, error } = await supabaseClient
-    .from("units")
-    .select("id, name, rarity, description, image_url");
 
-  if (error) {
-    console.log("Ошибка Supabase:", error);
-    return;
-  }
-
-  units = data || [];
-  loadUnits();
-
-render();
+// СНЕГ
 const snow = document.querySelector(".snow");
 
 for (let i = 0; i < 55; i++) {
@@ -576,8 +608,12 @@ for (let i = 0; i < 55; i++) {
   flake.style.animationDelay = (Math.random() * -15) + "s";
 
   snow.appendChild(flake);
-}  
-</script>
+}
+
+// ЗАГРУЗКА ЮНИТОВ
+loadUnits();
+    </script>
+  
 
 </body>
 </html>

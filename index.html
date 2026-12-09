@@ -373,35 +373,35 @@ footer {
 
 .santa-hat {
   position: absolute;
-  width: 36px;
-  height: 25px;
-  top: -21px;
-  left: 7px;
-  transform: rotate(-22deg);
+  width: 48px;
+  height: 29px;
+  top: -25px;
+  left: 0;
   z-index: 5;
   pointer-events: none;
+  background: radial-gradient(circle at 88% 12%, white 0 5px, transparent 5.5px);
 }
 
 .santa-hat::before {
   content: "";
   position: absolute;
   left: 5px;
-  top: 0;
-  width: 27px;
+  top: 2px;
+  width: 35px;
   height: 21px;
-  background: radial-gradient(circle at 90% 10%, white 0 4px, transparent 4.5px), #e32636;
-  clip-path: polygon(0 100%, 100% 100%, 82% 0);
+  background: #e32636;
+  border-radius: 70% 20% 0 0;
 }
 
 .santa-hat::after {
   content: "";
   position: absolute;
-  left: 3px;
-  bottom: 1px;
-  width: 30px;
-  height: 6px;
+  left: 2px;
+  bottom: 2px;
+  width: 39px;
+  height: 7px;
   background: white;
-  border-radius: 5px;
+  border-radius: 8px;
 }
 </style>
 </head>
@@ -411,7 +411,6 @@ footer {
 <div class="garland">
   <svg viewBox="0 0 1200 90" preserveAspectRatio="none">
     <path d="M0 5 Q150 105 300 5 Q450 105 600 5 Q750 105 900 5 Q1050 105 1200 5"/>
-    
     <circle class="bulb" cx="75" cy="43" r="7" fill="#ff3333"/>
     <circle class="bulb" cx="150" cy="68" r="7" fill="#33ff77"/>
     <circle class="bulb" cx="225" cy="43" r="7" fill="#3388ff"/>

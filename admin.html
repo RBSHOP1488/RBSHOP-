@@ -308,8 +308,16 @@ async function updateOrder(id,newStatus,button){
   button.disabled=true;
   button.textContent="Сохранение...";
 
+  const updateData = { status: newStatus };
+
+  if(newStatus === "completed"){
+    updateData.completed_at = new Date().toISOString();
+  } else {
+    updateData.completed_at = null;
+  }
+
   const {error}=await db.from("orders")
-    .update({status:newStatus})
+    .update(updateData)
     .eq("id",id);
 
   if(error){
@@ -318,6 +326,10 @@ async function updateOrder(id,newStatus,button){
     button.textContent="Сохранить статус";
     return;
   }
+
+  status.textContent="Статус заявки обновлён.";
+  loadOrders();
+}
 
   status.textContent="Статус заявки обновлён.";
   loadOrders();

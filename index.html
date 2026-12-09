@@ -533,6 +533,19 @@ footer {
     <h2>🛒 Корзина</h2>
     <div id="cartItems"></div>
     <p id="cartTotal"></p>
+    <div style="margin-top:15px;">
+  <input
+    id="robloxUsername"
+    type="text"
+    maxlength="20"
+    placeholder="Твой Roblox Username"
+    style="width:100%;padding:13px;border-radius:8px;background:#21152f;color:white;border:1px solid #49305e;margin-bottom:10px;"
+  >
+
+  <button id="submitOrder" class="btn" style="width:100%;margin-top:0;">
+    📝 Оформить заявку
+  </button>
+    </div>
     <button id="clearCart" class="btn">Очистить</button>
     <button id="closeCart" class="btn">Закрыть</button>
   </div>
@@ -781,6 +794,54 @@ for (let i = 0; i < 55; i++) {
 
   snow.appendChild(flake);
 }
+  // ОТПРАВКА ЗАЯВКИ
+document.getElementById("submitOrder").onclick = async () => {
+  const username = document.getElementById("robloxUsername").value.trim();
+
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
+    alert("Проверь Roblox Username (3–20 символов)!");
+    return;
+  }
+
+  const orderItems = Object.entries(cart).map(([id, quantity]) => ({
+    unit_id: id,
+    quantity: quantity
+  }));
+
+  if (orderItems.length === 0) {
+    alert("Корзина пустая!");
+    return;
+  }
+
+  const button = document.getElementById("submitOrder");
+  button.disabled = true;
+  button.textContent = "Отправка...";
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("orders")
+      .insert([{
+        roblox_username: username,
+        items: orderItems
+      }])
+      .select("id")
+      .single();
+
+    if (error) throw error;
+
+    alert("Заявка отправлена! Номер: " + data.id);
+    cart = {};
+    saveCart();
+    document.getElementById("robloxUsername").value = "";
+    document.getElementById("cartModal").style.display = "none";
+  } catch (error) {
+    console.error(error);
+    alert("Не удалось отправить заявку. Попробуй позже.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "📝 Оформить заявку";
+  }
+};
 
 // ЗАГРУЗКА ЮНИТОВ
 loadUnits();

@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0712">
+<title>Оплата — RBSHOP</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 25px;
+  background: #0b0712;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 480px;
+  margin: 50px auto;
+  padding: 25px;
+  background: #171020;
+  border: 1px solid #b45aff;
+  border-radius: 16px;
+}
+
+h1 { color: #d49aff; }
+
+.info {
+  background: #24152f;
+  padding: 15px;
+  border-radius: 10px;
+  margin: 15px 0;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #a83cff;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.back {
+  display: block;
+  margin-top: 20px;
+  color: #d49aff;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>💳 Оплата RBSHOP</h1>
+
+  <div class="info">
+    <p>Номер заявки:</p>
+    <h2 id="orderId">—</h2>
+
+    <p>Сумма заказа:</p>
+    <h2 id="total">—</h2>
+  </div>
+
+  <div class="info">
+    <h3>Инструкция</h3>
+    <p>Способ оплаты будет указан после подтверждения заказа.</p>
+    <p><b>Статус:</b> Ожидает подтверждения.</p>
+  </div>
+
+  <button onclick="alert('Заявка ожидает подтверждения. Это не подтверждение оплаты.')">
+    Я ознакомился
+  </button>
+
+  <a class="back" href="index.html">← Вернуться в магазин</a>
+</div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const orderId = params.get("id");
+const total = params.get("total");
+
+document.getElementById("orderId").textContent =
+  orderId || "Не указан";
+
+document.getElementById("total").textContent =
+  total ? Number(total).toFixed(2) + " ₴" : "Не указана";
+</script>
+
+</body>
+</html>

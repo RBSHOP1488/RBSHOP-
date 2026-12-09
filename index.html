@@ -245,21 +245,33 @@ footer {
     padding: 10px;
   }
 }
-/* NEW YEAR RBSHOP */
+/* CHRISTMAS RBSHOP */
 
 .garland {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
-  height: 24px;
+  height: 48px;
   z-index: 100;
   pointer-events: none;
+  border-top: 3px solid #222;
   background:
-    radial-gradient(circle, #ff4545 4px, transparent 5px) 0 8px / 55px 24px,
-    radial-gradient(circle, #ffe45c 4px, transparent 5px) 27px 8px / 55px 24px,
-    radial-gradient(circle, #54ff91 4px, transparent 5px) 14px 17px / 55px 24px;
-  filter: drop-shadow(0 0 5px #ffe45c);
+    radial-gradient(ellipse at 50% 0%, transparent 65%, #222 67%, transparent 72%);
+}
+
+.garland::before {
+  content: "🔴 🟡 🟢 🔵 🔴 🟡 🟢 🔵 🔴 🟡 🟢 🔵";
+  display: block;
+  text-align: center;
+  font-size: 23px;
+  letter-spacing: 7px;
+  animation: lights 1.5s infinite alternate;
+}
+
+@keyframes lights {
+  from { filter: brightness(0.7); }
+  to { filter: brightness(1.8) drop-shadow(0 0 8px white); }
 }
 
 .snow {
@@ -267,20 +279,48 @@ footer {
   inset: 0;
   z-index: 99;
   pointer-events: none;
+  overflow: hidden;
+}
+
+.snow::before,
+.snow::after {
+  content: "❄  •   ❅    ❄  •   ❅    ❄";
+  position: absolute;
+  top: -50px;
+  left: 0;
+  width: 100%;
+  color: white;
+  font-size: 20px;
+  letter-spacing: 20px;
   opacity: 0.7;
-  background-image:
-    radial-gradient(3px 3px at 20px 30px, white 99%, transparent),
-    radial-gradient(2px 2px at 80px 120px, white 99%, transparent),
-    radial-gradient(3px 3px at 150px 80px, white 99%, transparent),
-    radial-gradient(2px 2px at 220px 160px, white 99%, transparent);
-  background-size: 250px 200px;
-  animation: snowfall 8s linear infinite;
+  animation: snowfall 12s linear infinite;
+}
+
+.snow::after {
+  font-size: 13px;
+  opacity: 0.45;
+  animation-duration: 19s;
+  animation-delay: -7s;
 }
 
 @keyframes snowfall {
-  from { background-position: 0 0; }
-  to { background-position: 100px 400px; }
-}  
+  from { transform: translateY(-50px); }
+  to { transform: translateY(110vh); }
+}
+
+.snow span {
+  position: absolute;
+  top: -30px;
+  animation: fall linear infinite;
+  pointer-events: none;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(360deg);
+  }
+}
+
 </style>
 </head>
 

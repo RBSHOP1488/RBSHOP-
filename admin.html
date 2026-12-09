@@ -8,17 +8,18 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:25px;background:#0b0712;color:white;font-family:Arial,sans-serif}
-main{max-width:650px;margin:35px auto;background:#171020;padding:25px;border:1px solid #49305e;border-radius:15px}
+body{margin:0;padding:20px;background:#0b0712;color:white;font-family:Arial,sans-serif}
+main{max-width:750px;margin:25px auto;background:#171020;padding:22px;border:1px solid #49305e;border-radius:15px}
 h1{color:#c084fc}
-h2{margin-top:25px}
+h2{margin-top:28px;color:#d8b4fe}
 input,textarea,select{width:100%;padding:13px;margin:8px 0 15px;background:#0b0712;color:white;border:1px solid #49305e;border-radius:8px}
-button{padding:12px 18px;border:0;border-radius:8px;background:#922ce0;color:white;font-weight:bold;cursor:pointer;margin:5px 3px 5px 0}
+button{padding:11px 16px;border:0;border-radius:8px;background:#922ce0;color:white;font-weight:bold;cursor:pointer;margin:5px 3px 5px 0}
 button:hover{background:#ad50ff}
-.unit{padding:13px;border:1px solid #49305e;border-radius:9px;margin:10px 0;line-height:1.7}
+.unit,.order{padding:14px;border:1px solid #49305e;border-radius:9px;margin:12px 0;line-height:1.7;overflow-wrap:anywhere}
 #panel{display:none}
 #status{color:#c084fc;white-space:pre-wrap}
 small{color:#bba8ca}
+.order select{margin-bottom:5px}
 </style>
 </head>
 <body>
@@ -33,23 +34,18 @@ small{color:#bba8ca}
 </section>
 
 <section id="panel">
-<h2>Добавить юнита</h2>
 
+<h2>Добавить юнита</h2>
 <label>Название юнита</label>
 <input id="name" placeholder="Название юнита">
 
 <label>Редкость</label>
 <select id="rarity">
-<option value="Common">Common</option>
-<option value="Uncommon">Uncommon</option>
-<option value="Rare">Rare</option>
-<option value="Epic">Epic</option>
-<option value="Legendary">Legendary</option>
-<option value="Mythic">Mythic</option>
-<option value="Godly">Godly</option>
-<option value="Secret">Secret</option>
-<option value="Exclusive">Exclusive</option>
-<option value="Ultimate">Ultimate</option>
+<option>Common</option><option>Uncommon</option>
+<option>Rare</option><option>Epic</option>
+<option>Legendary</option><option>Mythic</option>
+<option>Godly</option><option>Secret</option>
+<option>Exclusive</option><option>Ultimate</option>
 </select>
 
 <label>Описание</label>
@@ -64,22 +60,25 @@ small{color:#bba8ca}
 <option value="false">Нет в наличии</option>
 </select>
 
-<h2>Цена</h2>
-<small>Цены отображаются в каталоге. Оплата на сайте не подключена.</small>
-
-<label>Цена в гривнах (₴)</label>
-<input id="price_uah" type="number" min="0" step="0.01" placeholder="Например: 100">
-
-<label>Цена в рублях (₽)</label>
-<input id="price_rub" type="number" min="0" step="0.01" placeholder="Например: 250">
-
-<label>Цена в долларах ($)</label>
-<input id="price_usd" type="number" min="0" step="0.01" placeholder="Например: 3">
+<h2>Цена для отображения</h2>
+<small>Это каталог и заявки, оплата на сайте не подключена.</small>
+<label>Гривны (₴)</label>
+<input id="price_uah" type="number" min="0" step="0.01">
+<label>Рубли (₽)</label>
+<input id="price_rub" type="number" min="0" step="0.01">
+<label>Доллары ($)</label>
+<input id="price_usd" type="number" min="0" step="0.01">
 
 <button id="addBtn">Добавить юнита</button>
 
 <h2>Юниты в каталоге</h2>
 <div id="units"></div>
+
+<hr style="border-color:#49305e;margin:25px 0">
+
+<h2>📦 Заявки</h2>
+<button id="refreshOrders">Обновить заявки</button>
+<div id="orders">Загрузка заявок...</div>
 
 <button id="logoutBtn">Выйти</button>
 </section>
@@ -88,17 +87,16 @@ small{color:#bba8ca}
 </main>
 
 <script>
-const SUPABASE_URL = "https://xkyjsrsijebtvdwlvval.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";
+const SUPABASE_URL="https://xkyjsrsijebtvdwlvval.supabase.co";
+const SUPABASE_KEY="sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-const login = document.getElementById("login");
-const panel = document.getElementById("panel");
-const status = document.getElementById("status");
+const login=document.getElementById("login");
+const panel=document.getElementById("panel");
+const status=document.getElementById("status");
 
 async function checkAdmin(){
-  const {data:{user}} = await db.auth.getUser();
+  const {data:{user}}=await db.auth.getUser();
 
   if(!user){
     login.style.display="block";
@@ -106,13 +104,12 @@ async function checkAdmin(){
     return;
   }
 
-  const {data,error} = await db
-    .from("admins")
+  const {data,error}=await db.from("admins")
     .select("user_id")
     .eq("user_id",user.id)
     .maybeSingle();
 
-  if(error || !data){
+  if(error||!data){
     status.textContent="Нет доступа администратора.";
     await db.auth.signOut();
     return;
@@ -121,35 +118,28 @@ async function checkAdmin(){
   login.style.display="none";
   panel.style.display="block";
   loadUnits();
+  loadOrders();
 }
 
 document.getElementById("loginBtn").onclick=async()=>{
   status.textContent="Выполняется вход...";
-
   const {error}=await db.auth.signInWithPassword({
     email:document.getElementById("email").value.trim(),
     password:document.getElementById("password").value
   });
-
   if(error){
     status.textContent="Ошибка входа: "+error.message;
     return;
   }
-
   await checkAdmin();
 };
 
 function getPrice(id){
   const value=document.getElementById(id).value.trim();
-
-  if(value==="") return null;
-
+  if(value==="")return null;
   const number=Number(value);
-
-  if(!Number.isFinite(number) || number<0){
+  if(!Number.isFinite(number)||number<0)
     throw new Error("Цена должна быть неотрицательным числом.");
-  }
-
   return number;
 }
 
@@ -158,29 +148,24 @@ async function loadUnits(){
   box.textContent="Загрузка...";
 
   const {data,error}=await db.from("units")
-    .select("id,name,rarity,description,image_url,availability,price_uah,price_rub,price_usd")
+    .select("id,name,rarity,availability,price_uah,price_rub,price_usd")
     .order("created_at",{ascending:false});
 
-  if(error){
-    box.textContent="Ошибка: "+error.message;
-    return;
-  }
-
+  if(error){box.textContent="Ошибка: "+error.message;return;}
   box.innerHTML="";
 
   data.forEach(unit=>{
     const item=document.createElement("div");
     item.className="unit";
-
     const title=document.createElement("b");
     title.textContent=unit.name+" — "+unit.rarity;
 
     const info=document.createElement("div");
     info.textContent=
-      "Наличие: "+(unit.availability ? "В наличии" : "Нет в наличии")+
-      "\nЦена: "+(unit.price_uah ?? "—")+" ₴ | "+
-      (unit.price_rub ?? "—")+" ₽ | "+
-      (unit.price_usd ?? "—")+" $";
+      "Наличие: "+(unit.availability?"В наличии":"Нет в наличии")+
+      "\nЦена: "+(unit.price_uah??"—")+" ₴ | "+
+      (unit.price_rub??"—")+" ₽ | "+
+      (unit.price_usd??"—")+" $";
     info.style.whiteSpace="pre-line";
 
     const del=document.createElement("button");
@@ -191,9 +176,7 @@ async function loadUnits(){
     box.appendChild(item);
   });
 
-  if(data.length===0){
-    box.textContent="Пока юнитов нет.";
-  }
+  if(data.length===0)box.textContent="Пока юнитов нет.";
 }
 
 document.getElementById("addBtn").onclick=async()=>{
@@ -203,64 +186,144 @@ document.getElementById("addBtn").onclick=async()=>{
   const image_url=document.getElementById("image").value.trim();
   const availability=document.getElementById("availability").value==="true";
 
-  if(!name){
-    status.textContent="Введи название юнита.";
-    return;
-  }
+  if(!name){status.textContent="Введи название юнита.";return;}
 
   let price_uah,price_rub,price_usd;
-
   try{
     price_uah=getPrice("price_uah");
     price_rub=getPrice("price_rub");
     price_usd=getPrice("price_usd");
-  }catch(error){
-    status.textContent=error.message;
-    return;
-  }
+  }catch(error){status.textContent=error.message;return;}
 
   status.textContent="Добавление юнита...";
-
   const {error}=await db.from("units").insert([{
-    name,
-    rarity,
-    description,
-    image_url:image_url||null,
-    availability,
-    price_uah,
-    price_rub,
-    price_usd
+    name,rarity,description,image_url:image_url||null,
+    availability,price_uah,price_rub,price_usd
   }]);
 
-  if(error){
-    status.textContent="Ошибка: "+error.message;
-    return;
-  }
+  if(error){status.textContent="Ошибка: "+error.message;return;}
 
   status.textContent="Юнит добавлен!";
-
   ["name","description","image","price_uah","price_rub","price_usd"]
     .forEach(id=>document.getElementById(id).value="");
-
   document.getElementById("availability").value="true";
   document.getElementById("rarity").value="Common";
-
   loadUnits();
 };
 
 async function deleteUnit(id){
   if(!confirm("Удалить этого юнита?"))return;
-
   const {error}=await db.from("units").delete().eq("id",id);
-
-  if(error){
-    status.textContent="Ошибка удаления: "+error.message;
-    return;
-  }
-
+  if(error){status.textContent="Ошибка удаления: "+error.message;return;}
   status.textContent="Юнит удалён.";
   loadUnits();
 }
+
+// ЗАГРУЗКА ЗАЯВОК
+async function loadOrders(){
+  const box=document.getElementById("orders");
+  box.textContent="Загрузка заявок...";
+
+  const {data,error}=await db.from("orders")
+    .select("id,roblox_username,items,status,created_at")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    box.textContent="Ошибка загрузки: "+error.message;
+    return;
+  }
+
+  box.innerHTML="";
+
+  if(!data||data.length===0){
+    box.textContent="Заявок пока нет.";
+    return;
+  }
+
+  const ids=[...new Set(data.flatMap(order=>
+    (Array.isArray(order.items)?order.items:[])
+      .map(item=>String(item.unit_id))
+  ))];
+
+  let unitNames={};
+
+  if(ids.length){
+    const {data:unitsData,error:unitsError}=await db.from("units")
+      .select("id,name")
+      .in("id",ids);
+
+    if(!unitsError){
+      (unitsData||[]).forEach(unit=>{
+        unitNames[String(unit.id)]=unit.name;
+      });
+    }
+  }
+
+  data.forEach(order=>{
+    const card=document.createElement("div");
+    card.className="order";
+
+    const heading=document.createElement("b");
+    heading.textContent="Заявка от: "+order.roblox_username;
+
+    const date=document.createElement("div");
+    date.textContent="Дата: "+new Date(order.created_at).toLocaleString("ru-RU");
+
+    const list=document.createElement("div");
+    list.textContent="Юниты:\n"+(Array.isArray(order.items)?order.items:[])
+      .map(item=>
+        (unitNames[String(item.unit_id)]||"Юнит "+item.unit_id)+
+        " × "+item.quantity
+      ).join("\n");
+
+    list.style.whiteSpace="pre-line";
+
+    const statusLabel=document.createElement("div");
+    statusLabel.textContent="Статус заявки:";
+
+    const select=document.createElement("select");
+    ["new","processing","completed","cancelled"].forEach(value=>{
+      const option=document.createElement("option");
+      option.value=value;
+      option.textContent={
+        new:"Новая",
+        processing:"В обработке",
+        completed:"Завершена",
+        cancelled:"Отменена"
+      }[value];
+      select.appendChild(option);
+    });
+    select.value=order.status;
+
+    const save=document.createElement("button");
+    save.textContent="Сохранить статус";
+    save.onclick=()=>updateOrder(order.id,select.value,save);
+
+    card.append(heading,date,list,statusLabel,select,save);
+    box.appendChild(card);
+  });
+}
+
+async function updateOrder(id,newStatus,button){
+  button.disabled=true;
+  button.textContent="Сохранение...";
+
+  const {error}=await db.from("orders")
+    .update({status:newStatus})
+    .eq("id",id);
+
+  if(error){
+    status.textContent="Ошибка изменения статуса: "+error.message;
+    button.disabled=false;
+    button.textContent="Сохранить статус";
+    return;
+  }
+
+  status.textContent="Статус заявки обновлён.";
+  loadOrders();
+}
+
+document.getElementById("refreshOrders").onclick=loadOrders;
 
 document.getElementById("logoutBtn").onclick=async()=>{
   await db.auth.signOut();

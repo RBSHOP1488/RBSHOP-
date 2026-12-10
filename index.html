@@ -999,6 +999,108 @@ document.addEventListener("click", (e) => {
     dropdownMenu.style.display = "none";
   }
 });
+  // ===== СИСТЕМА ОТЗЫВОВ =====
+
+const reviewUsername = document.getElementById("reviewUsername");
+const reviewRating = document.getElementById("reviewRating");
+const reviewMessage = document.getElementById("reviewMessage");
+const reviewStatus = document.getElementById("reviewStatus");
+const reviewsList = document.getElementById("reviewsList");
+const sendReview = document.getElementById("sendReview");
+
+async function loadReviews() {
+  const { data, error } = await supabaseClient
+    .from("reviews")
+    .select("id, username, rating, message, created_at")
+    .eq("status", "approved")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Ошибка отзывов:", error);
+    reviewsList.textContent = "Не удалось загрузить отзывы.";
+    return;
+  }
+
+  reviewsList.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    reviewsList.textContent = "Пока отзывов нет. Будь первым!";
+    return;
+  }
+
+  data.forEach(review => {
+    const card = document.createElement("article");
+    card.className = "review-card";
+
+    const username = document.createElement("h4");
+    username.textContent = review.username;
+
+    const stars = document.createElement("div");
+    stars.className = "stars";
+    stars.textContent =
+      "★".repeat(Number(review.rating)) +
+      "☆".repeat(5 - Number(review.rating));
+
+    const message = document.createElement("p");
+    message.textContent = review.message;
+
+    const date = document.createElement("small");
+    date.textContent = new Date(review.created_at)
+      .toLocaleDateString("ru-RU");
+
+    card.append(username, stars, message, date);
+    reviewsList.appendChild(card);
+  });
+}
+
+sendReview.addEventListener("click", async () => {
+  const username = reviewUsername.value.trim();
+  const rating = Number(reviewRating.value);
+  const message = reviewMessage.value.trim();
+
+  if (username.length < 2 || username.length > 30) {
+    reviewStatus.textContent = "Ник должен содержать от 2 до 30 символов.";
+    return;
+  }
+
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    reviewStatus.textContent = "Выбери оценку от 1 до 5.";
+    return;
+  }
+
+  if (message.length < 5 || message.length > 500) {
+    reviewStatus.textContent = "Отзыв должен содержать от 5 до 500 символов.";
+    return;
+  }
+
+  sendReview.disabled = true;
+  reviewStatus.textContent = "Отправляем отзыв...";
+
+  const { error } = await supabaseClient
+    .from("reviews")
+    .insert([{
+      username,
+      rating,
+      message,
+      status: "pending"
+    }]);
+
+  sendReview.disabled = false;
+
+  if (error) {
+    console.error("Ошибка отправки:", error);
+    reviewStatus.textContent = "Не удалось отправить отзыв. Попробуй позже.";
+    return;
+  }
+
+  reviewStatus.textContent =
+    "Спасибо! Отзыв отправлен на проверку администратора.";
+
+  reviewUsername.value = "";
+  reviewMessage.value = "";
+});
+
+loadReviews();
     </script>
   
   

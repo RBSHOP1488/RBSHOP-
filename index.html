@@ -425,6 +425,45 @@ footer {
   background: white;
   border-radius: 8px;
 }
+  .menu-container {
+  position: relative;
+}
+
+.menu-btn {
+  background: #922ce0;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 7px 15px;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.dropdown-menu {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: 50px;
+  width: 180px;
+  background: #171020;
+  border: 1px solid #b45aff;
+  border-radius: 12px;
+  padding: 8px;
+  z-index: 500;
+  box-shadow: 0 5px 20px #0008;
+}
+
+.dropdown-menu a {
+  display: block;
+  color: white;
+  text-decoration: none;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.dropdown-menu a:hover {
+  background: #30203e;
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -454,11 +493,20 @@ footer {
   
 <div class="snow"></div>
 <header>
-  <div class="logo">RB<span>SHOP</span></div>
-  <nav>
-    <a href="#home">Главная</a>
-    <a href="#catalog">Каталог</a>
-  </nav>
+  
+<div class="logo">RB<span>SHOP</span></div>
+
+<div class="menu-container">
+  <button id="menuBtn" class="menu-btn">⋮</button>
+
+  <div id="dropdownMenu" class="dropdown-menu">
+    <a href="#catalog">🛒 Каталог</a>
+    <a href="#about">ℹ️ О нас</a>
+    <a href="#reviews">⭐ Отзывы</a>
+    <a href="#" id="supportMenuBtn">🤖 Поддержка</a>
+  </div>
+</div>
+  
 </header>
 
 <section class="hero" id="home">
@@ -848,7 +896,25 @@ window.location.href =
 
 // ЗАГРУЗКА ЮНИТОВ
 loadUnits();
+  // МЕНЮ ИЗ ТРЁХ ТОЧЕК
+const menuBtn = document.getElementById("menuBtn");
+const dropdownMenu = document.getElementById("dropdownMenu");
+
+menuBtn.onclick = (e) => {
+  e.stopPropagation();
+
+  dropdownMenu.style.display =
+    dropdownMenu.style.display === "block" ? "none" : "block";
+};
+
+document.addEventListener("click", (e) => {
+  if (!menuBtn.contains(e.target) &&
+      !dropdownMenu.contains(e.target)) {
+    dropdownMenu.style.display = "none";
+  }
+});
     </script>
+  
   
 
 </body>

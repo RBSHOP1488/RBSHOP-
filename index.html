@@ -1241,7 +1241,15 @@ supabaseClient.auth.getSession().then(({ data }) => {
   currentUser = data.session?.user || null;
   updateAuthUI();
 });
+const garland = document.querySelector(".garland");
 
+window.addEventListener("scroll", () => {
+  if (window.scrollY > 80) {
+    garland.classList.add("hidden");
+  } else {
+    garland.classList.remove("hidden");
+  }
+});
     </script>
   
   

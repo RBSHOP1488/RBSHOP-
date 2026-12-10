@@ -194,7 +194,17 @@ body {
       </div>
 
     </div>
-
+<button type="button" id="forgotPassword" style="
+  display:block;
+  margin: 0 auto 12px;
+  background:none;
+  border:none;
+  color:#c084fc;
+  cursor:pointer;
+  font-size:14px;
+">
+  Забыли пароль?
+</button>
     <button class="main-btn" id="submitBtn" type="button">
       ВОЙТИ
     </button>
@@ -249,6 +259,22 @@ function setMode(newMode) {
 }
 
 loginTab.onclick = () => setMode("login");
+  document.getElementById("forgotPassword").onclick = async () => {
+  const email = document.getElementById("email").value.trim();
+
+  if (!email) {
+    statusText.textContent = "Сначала введи свой Email.";
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + "/RBSHOP-/account.html"
+  });
+
+  statusText.textContent = error
+    ? error.message
+    : "Письмо для восстановления отправлено! Проверь почту.";
+};
 registerTab.onclick = () => setMode("register");
 
 submitBtn.onclick = async () => {

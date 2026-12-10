@@ -464,6 +464,55 @@ footer {
 .dropdown-menu a:hover {
   background: #30203e;
 }
+  /* REVIEWS */
+.review-form {
+  background: #171020;
+  border: 1px solid #49305e;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 30px;
+}
+
+.review-form h3 {
+  margin-bottom: 15px;
+}
+
+.review-form input,
+.review-form select,
+.review-form textarea {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin-bottom: 12px;
+  background: #24152f;
+  color: white;
+  border: 1px solid #49305e;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.review-form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.review-card {
+  background: #171020;
+  border: 1px solid #49305e;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 12px;
+}
+
+.review-card .stars {
+  color: #facc15;
+  margin: 8px 0;
+}
+
+#reviewStatus {
+  margin-top: 12px;
+  color: #c084fc;
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -545,6 +594,43 @@ footer {
 
 </main>
 
+<section class="container" id="reviews">
+  <h2>ОТЗЫВЫ <span>ПОКУПАТЕЛЕЙ</span></h2>
+
+  <div class="review-form">
+    <h3>Оставить отзыв ⭐</h3>
+
+    <input
+      id="reviewUsername"
+      placeholder="Твой ник"
+      maxlength="30"
+    >
+
+    <select id="reviewRating">
+      <option value="5">⭐⭐⭐⭐⭐ — Отлично</option>
+      <option value="4">⭐⭐⭐⭐ — Хорошо</option>
+      <option value="3">⭐⭐⭐ — Нормально</option>
+      <option value="2">⭐⭐ — Плохо</option>
+      <option value="1">⭐ — Очень плохо</option>
+    </select>
+
+    <textarea
+      id="reviewMessage"
+      placeholder="Напиши свой отзыв..."
+      maxlength="500"
+    ></textarea>
+
+    <button class="btn" id="sendReview">
+      Отправить отзыв
+    </button>
+
+    <p id="reviewStatus"></p>
+  </div>
+
+  <h3>Отзывы пользователей</h3>
+  <div id="reviewsList"></div>
+</section>
+  
 <footer>
   <div class="logo">RBSHOP</div>
   <p>Toilet Tower Defense Fan Project</p>

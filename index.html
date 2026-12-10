@@ -566,7 +566,7 @@ footer {
 <div class="logo">RB<span>SHOP</span></div>
 
 <div class="menu-container">
-  <a href="account.html" class="account-link">
+  <a href="account.html" class="account-link" id="accountLink">
   👤 Войти
   </a>
   <button id="menuBtn" class="menu-btn">⋮</button>
@@ -1063,6 +1063,13 @@ const logoutBtn = document.getElementById("logoutBtn");
 let currentUser = null;
 
 function updateAuthUI() {
+    const accountLink = document.getElementById("accountLink");
+
+  if (accountLink) {
+    accountLink.textContent = currentUser
+      ? "👤 " + (currentUser.user_metadata?.roblox_username || "Мой аккаунт")
+      : "👤 Войти";
+  }
   registerBtn.style.display = currentUser ? "none" : "inline-block";
   loginBtn.style.display = currentUser ? "none" : "inline-block";
   logoutBtn.style.display = currentUser ? "inline-block" : "none";
@@ -1239,6 +1246,10 @@ loadReviews();
 
 supabaseClient.auth.getSession().then(({ data }) => {
   currentUser = data.session?.user || null;
+  updateAuthUI();
+});
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+  currentUser = session?.user || null;
   updateAuthUI();
 });
 const garland = document.querySelector(".garland");

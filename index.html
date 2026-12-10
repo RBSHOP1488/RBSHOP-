@@ -1248,6 +1248,11 @@ window.addEventListener("scroll", () => {
 
   garland.style.transform = `translateY(-${move}px)`;
 });
+window.addEventListener("scroll", () => {
+  const move = Math.min(window.scrollY, 120);
+
+  garland.style.transform = `translateY(-${move}px)`;
+});
 
 window.addEventListener("scroll", () => {
   if (window.scrollY > 80) {

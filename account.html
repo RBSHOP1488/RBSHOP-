@@ -1,0 +1,365 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0712">
+<title>Аккаунт — RBSHOP</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: #0b0712;
+  color: white;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.account {
+  width: 100%;
+  max-width: 440px;
+  background: #171020;
+  border: 1px solid #593079;
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 0 35px #922ce033;
+}
+
+.logo {
+  text-align: center;
+  font-size: 34px;
+  font-weight: 900;
+  margin-bottom: 10px;
+}
+
+.logo span {
+  color: #b45aff;
+}
+
+.subtitle {
+  text-align: center;
+  color: #aaa;
+  margin-bottom: 25px;
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.tabs button {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #49305e;
+  border-radius: 9px;
+  background: #24152f;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.tabs button.active {
+  background: #922ce0;
+  border-color: #b45aff;
+}
+
+.field {
+  margin-bottom: 15px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 7px;
+  color: #d8c4e8;
+  font-size: 14px;
+}
+
+.field input {
+  width: 100%;
+  padding: 14px;
+  background: #24152f;
+  color: white;
+  border: 1px solid #49305e;
+  border-radius: 9px;
+  outline: none;
+  font-size: 15px;
+}
+
+.field input:focus {
+  border-color: #b45aff;
+}
+
+.main-btn {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(90deg, #7923c4, #b13aff);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+.main-btn:disabled {
+  opacity: .6;
+}
+
+#status {
+  text-align: center;
+  color: #c084fc;
+  margin-top: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.back {
+  display: block;
+  text-align: center;
+  color: #c084fc;
+  text-decoration: none;
+  margin-top: 22px;
+}
+
+#loggedIn {
+  display: none;
+  text-align: center;
+}
+
+#loggedIn h2 {
+  margin-bottom: 15px;
+}
+
+#accountInfo {
+  color: #c084fc;
+  line-height: 1.7;
+  margin-bottom: 15px;
+  overflow-wrap: anywhere;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="account">
+
+  <div class="logo">RB<span>SHOP</span></div>
+  <p class="subtitle">Твой игровой аккаунт</p>
+
+  <div id="authPanel">
+
+    <div class="tabs">
+      <button id="loginTab" class="active" type="button">Войти</button>
+      <button id="registerTab" type="button">Регистрация</button>
+    </div>
+
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="email" placeholder="Твоя почта">
+    </div>
+
+    <div class="field">
+      <label>Пароль</label>
+      <input type="password" id="password" placeholder="Пароль">
+    </div>
+
+    <div id="registerFields" style="display:none">
+
+      <div class="field">
+        <label>Повторить пароль</label>
+        <input type="password" id="repeatPassword"
+        placeholder="Повтори пароль">
+      </div>
+
+      <div class="field">
+        <label>Твой ник Roblox</label>
+        <input type="text" id="robloxUsername"
+        placeholder="Например: Player123"
+        maxlength="30">
+      </div>
+
+    </div>
+
+    <button class="main-btn" id="submitBtn" type="button">
+      ВОЙТИ
+    </button>
+
+    <p id="status"></p>
+
+  </div>
+
+  <div id="loggedIn">
+    <h2>Добро пожаловать!</h2>
+    <p id="accountInfo"></p>
+
+    <button class="main-btn" id="logoutBtn" type="button">
+      ВЫЙТИ ИЗ АККАУНТА
+    </button>
+  </div>
+
+  <a class="back" href="index.html">← Вернуться в магазин</a>
+
+</div>
+
+<script>
+const SUPABASE_URL = "https://xkyjsrsijebtvdwlvval.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const loginTab = document.getElementById("loginTab");
+const registerTab = document.getElementById("registerTab");
+const registerFields = document.getElementById("registerFields");
+const submitBtn = document.getElementById("submitBtn");
+const statusText = document.getElementById("status");
+
+let mode = "login";
+
+function setMode(newMode) {
+  mode = newMode;
+
+  loginTab.classList.toggle("active", mode === "login");
+  registerTab.classList.toggle("active", mode === "register");
+
+  registerFields.style.display =
+    mode === "register" ? "block" : "none";
+
+  submitBtn.textContent =
+    mode === "register" ? "СОЗДАТЬ АККАУНТ" : "ВОЙТИ";
+
+  statusText.textContent = "";
+}
+
+loginTab.onclick = () => setMode("login");
+registerTab.onclick = () => setMode("register");
+
+submitBtn.onclick = async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  statusText.textContent = "";
+
+  if (!email || !password) {
+    statusText.textContent = "Заполни Email и пароль.";
+    return;
+  }
+
+  submitBtn.disabled = true;
+
+  try {
+
+    if (mode === "register") {
+      const repeatPassword =
+        document.getElementById("repeatPassword").value;
+
+      const robloxUsername =
+        document.getElementById("robloxUsername").value.trim();
+
+      if (password.length < 6) {
+        statusText.textContent =
+          "Пароль должен содержать минимум 6 символов.";
+        return;
+      }
+
+      if (password !== repeatPassword) {
+        statusText.textContent = "Пароли не совпадают.";
+        return;
+      }
+
+      if (robloxUsername.length < 3) {
+        statusText.textContent = "Введи ник Roblox.";
+        return;
+      }
+
+      const { data, error } =
+        await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              roblox_username: robloxUsername
+            },
+            emailRedirectTo:
+              window.location.origin + "/RBSHOP-/account.html"
+          }
+        });
+
+      if (error) throw error;
+
+      statusText.textContent = data.session
+        ? "Аккаунт создан! Добро пожаловать!"
+        : "Регистрация почти завершена! Проверь почту и подтверди Email.";
+
+      if (data.session) {
+        await showAccount(data.session.user);
+      }
+
+    } else {
+
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
+
+      if (error) throw error;
+
+      await showAccount(data.user);
+    }
+
+  } catch (error) {
+    statusText.textContent = error.message;
+  } finally {
+    submitBtn.disabled = false;
+  }
+};
+
+async function showAccount(user) {
+  document.getElementById("authPanel").style.display = "none";
+  document.getElementById("loggedIn").style.display = "block";
+
+  const nick = user.user_metadata?.roblox_username || "Не указан";
+
+  document.getElementById("accountInfo").textContent =
+    "Email: " + user.email +
+    "\nНик Roblox: " + nick;
+}
+
+document.getElementById("logoutBtn").onclick = async () => {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    statusText.textContent = error.message;
+    return;
+  }
+
+  window.location.reload();
+};
+
+supabaseClient.auth.getSession().then(({ data }) => {
+  if (data.session) {
+    showAccount(data.session.user);
+  }
+});
+</script>
+
+</body>
+</html>

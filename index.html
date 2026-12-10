@@ -595,6 +595,35 @@ footer {
 </main>
 
 <section class="container" id="reviews">
+  <div class="review-form" id="authBox">
+  <h3>👤 Аккаунт RBSHOP</h3>
+
+  <input
+    type="email"
+    id="authEmail"
+    placeholder="Твоя электронная почта"
+  >
+
+  <input
+    type="password"
+    id="authPassword"
+    placeholder="Пароль (минимум 6 символов)"
+  >
+
+  <button class="btn" type="button" id="registerBtn">
+    Регистрация
+  </button>
+
+  <button class="btn" type="button" id="loginBtn">
+    Войти
+  </button>
+
+  <button class="btn" type="button" id="logoutBtn" style="display:none">
+    Выйти
+  </button>
+
+  <p id="authStatus"></p>
+  </div>
   <h2>ОТЗЫВЫ <span>ПОКУПАТЕЛЕЙ</span></h2>
 
   <div class="review-form">
@@ -999,14 +1028,86 @@ document.addEventListener("click", (e) => {
     dropdownMenu.style.display = "none";
   }
 });
-  // ===== СИСТЕМА ОТЗЫВОВ =====
+// ===== АККАУНТЫ RBSHOP =====
 
-const reviewUsername = document.getElementById("reviewUsername");
-const reviewRating = document.getElementById("reviewRating");
-const reviewMessage = document.getElementById("reviewMessage");
-const reviewStatus = document.getElementById("reviewStatus");
-const reviewsList = document.getElementById("reviewsList");
-const sendReview = document.getElementById("sendReview");
+const authEmail = document.getElementById("authEmail");
+const authPassword = document.getElementById("authPassword");
+const authStatus = document.getElementById("authStatus");
+const registerBtn = document.getElementById("registerBtn");
+const loginBtn = document.getElementById("loginBtn");
+const logoutBtn = document.getElementById("logoutBtn");
+
+let currentUser = null;
+
+function updateAuthUI() {
+  registerBtn.style.display = currentUser ? "none" : "inline-block";
+  loginBtn.style.display = currentUser ? "none" : "inline-block";
+  logoutBtn.style.display = currentUser ? "inline-block" : "none";
+
+  authStatus.textContent = currentUser
+    ? "Ты вошёл как " + currentUser.email
+    : "Войди или зарегистрируйся, чтобы оставить отзыв.";
+
+  sendReview.disabled = !currentUser;
+}
+
+registerBtn.addEventListener("click", async () => {
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+
+  if (!email || password.length < 6) {
+    authStatus.textContent = "Введи email и пароль от 6 символов.";
+    return;
+  }
+
+  registerBtn.disabled = true;
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password
+  });
+
+  registerBtn.disabled = false;
+
+  if (error) {
+    authStatus.textContent = error.message;
+    return;
+  }
+
+  authStatus.textContent = data.session
+    ? "Регистрация успешна! Ты вошёл."
+    : "Проверь почту и подтверди регистрацию.";
+
+});
+
+loginBtn.addEventListener("click", async () => {
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    authStatus.textContent = error.message;
+  }
+});
+
+logoutBtn.addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    authStatus.textContent = error.message;
+  }
+});
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  currentUser = session?.user || null;
+  updateAuthUI();
+});
+
+// ===== ЗАГРУЗКА ОТЗЫВОВ =====
 
 async function loadReviews() {
   const { data, error } = await supabaseClient
@@ -1016,7 +1117,7 @@ async function loadReviews() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("Ошибка отзывов:", error);
+    console.error(error);
     reviewsList.textContent = "Не удалось загрузить отзывы.";
     return;
   }
@@ -1032,13 +1133,12 @@ async function loadReviews() {
     const card = document.createElement("article");
     card.className = "review-card";
 
-    const username = document.createElement("h4");
-    username.textContent = review.username;
+    const name = document.createElement("h4");
+    name.textContent = review.username;
 
     const stars = document.createElement("div");
     stars.className = "stars";
-    stars.textContent =
-      "★".repeat(Number(review.rating)) +
+    stars.textContent = "★".repeat(Number(review.rating)) +
       "☆".repeat(5 - Number(review.rating));
 
     const message = document.createElement("p");
@@ -1048,18 +1148,25 @@ async function loadReviews() {
     date.textContent = new Date(review.created_at)
       .toLocaleDateString("ru-RU");
 
-    card.append(username, stars, message, date);
+    card.append(name, stars, message, date);
     reviewsList.appendChild(card);
   });
 }
 
+// ===== ОТПРАВКА ОТЗЫВА =====
+
 sendReview.addEventListener("click", async () => {
+  if (!currentUser) {
+    reviewStatus.textContent = "Сначала войди в аккаунт!";
+    return;
+  }
+
   const username = reviewUsername.value.trim();
   const rating = Number(reviewRating.value);
   const message = reviewMessage.value.trim();
 
   if (username.length < 2 || username.length > 30) {
-    reviewStatus.textContent = "Ник должен содержать от 2 до 30 символов.";
+    reviewStatus.textContent = "Ник: от 2 до 30 символов.";
     return;
   }
 
@@ -1069,38 +1176,49 @@ sendReview.addEventListener("click", async () => {
   }
 
   if (message.length < 5 || message.length > 500) {
-    reviewStatus.textContent = "Отзыв должен содержать от 5 до 500 символов.";
+    reviewStatus.textContent = "Отзыв: от 5 до 500 символов.";
     return;
   }
 
   sendReview.disabled = true;
-  reviewStatus.textContent = "Отправляем отзыв...";
+  reviewStatus.textContent = "Отправляем...";
 
   const { error } = await supabaseClient
     .from("reviews")
     .insert([{
+      user_id: currentUser.id,
       username,
       rating,
       message,
-      status: "pending"
+      status: "approved"
     }]);
 
-  sendReview.disabled = false;
+  sendReview.disabled = !currentUser;
 
   if (error) {
-    console.error("Ошибка отправки:", error);
-    reviewStatus.textContent = "Не удалось отправить отзыв. Попробуй позже.";
+    console.error(error);
+
+    reviewStatus.textContent = error.code === "23505"
+      ? "Ты уже оставлял отзыв с этого аккаунта!"
+      : "Ошибка отправки. Попробуй позже.";
+
     return;
   }
 
-  reviewStatus.textContent =
-    "Спасибо! Отзыв отправлен на проверку администратора.";
-
+  reviewStatus.textContent = "Спасибо за отзыв!";
   reviewUsername.value = "";
   reviewMessage.value = "";
+
+  await loadReviews();
 });
 
 loadReviews();
+
+supabaseClient.auth.getSession().then(({ data }) => {
+  currentUser = data.session?.user || null;
+  updateAuthUI();
+});
+
     </script>
   
   

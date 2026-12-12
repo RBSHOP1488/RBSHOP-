@@ -536,6 +536,36 @@ footer {
   #authBox {
   display: none;
   }
+  .game-tabs {
+  display: flex;
+  gap: 12px;
+  margin: 25px 0;
+}
+
+.game-tab {
+  flex: 1;
+  padding: 15px 10px;
+  border: 1px solid #593079;
+  border-radius: 12px;
+  background: #171020;
+  color: #c084fc;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.game-tab:hover {
+  border-color: #b45aff;
+  box-shadow: 0 0 15px #922ce044;
+}
+
+.game-tab.active {
+  background: linear-gradient(90deg, #7923c4, #b13aff);
+  color: white;
+  border-color: #b45aff;
+  box-shadow: 0 0 18px #922ce066;
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -599,9 +629,20 @@ footer {
   <a href="#catalog" class="btn">ОТКРЫТЬ КАТАЛОГ</a>
 </section>
 
+
 <main class="container" id="catalog">
 
   <h2>НАШ <span>КАТАЛОГ</span></h2>
+
+  <div class="game-tabs">
+    <button class="game-tab active" data-game="ttd">
+      TTD
+    </button>
+
+    <button class="game-tab" data-game="legacy">
+      LEGACY TTD
+    </button>
+  </div>
 
   <input
     id="search"
@@ -619,6 +660,7 @@ footer {
   <div class="grid" id="unitGrid"></div>
 
 </main>
+  
 
 <section class="container" id="reviews">
   <div class="review-form" id="authBox">
@@ -1131,8 +1173,7 @@ registerBtn.addEventListener("click", async () => {
   registerBtn.disabled = true;
 
   const { data, error } = await supabaseClient.auth.signUp({
-    email,
-    password
+х   password
   });
 
   registerBtn.disabled = false;

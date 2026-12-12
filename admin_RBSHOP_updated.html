@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0712">
+<title>RBSHOP — Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#090610;--panel:#151020;--panel2:#1d152b;--line:#38264d;--purple:#a855f7;--pink:#d946ef;--muted:#b9a9c9;--green:#4ade80;--red:#fb7185}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#241333 0,#090610 55%);color:#f8f3ff;font-family:Inter,Arial,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}
+.wrap{width:min(1180px,100%);margin:auto;padding:24px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:8px 0 24px}
+.brand{font-size:24px;font-weight:900;letter-spacing:1px}.brand span{color:#c084fc}
+.sub{color:var(--muted);font-size:13px;margin-top:5px}
+.card{background:linear-gradient(145deg,#191226,#110c19);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 12px 35px #0005}
+h1,h2,h3,p{margin-top:0}h2{font-size:19px;margin-bottom:18px}h3{font-size:16px;margin-bottom:8px}
+.login-card{max-width:440px;margin:9vh auto}.login-card h1{margin-bottom:6px}
+label{display:block;font-size:13px;color:#d8c8e8;margin:12px 0 6px}
+input,textarea,select{width:100%;background:#0c0812;color:white;border:1px solid #49345f;border-radius:10px;padding:12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #a855f722}
+textarea{min-height:88px;resize:vertical}
+button{border:0;border-radius:10px;padding:11px 15px;background:linear-gradient(110deg,#9333ea,#c026d3);color:white;font-weight:750;cursor:pointer;transition:.18s}
+button:hover{filter:brightness(1.13);transform:translateY(-1px)}button:disabled{opacity:.55;cursor:wait;transform:none}
+button.secondary{background:#30223f;border:1px solid #523b68}button.danger{background:#7f1d35}button.ghost{background:transparent;border:1px solid #523b68}
+#panel{display:none}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.stat{padding:17px;border-radius:14px;background:#1b1428;border:1px solid var(--line)}
+.stat strong{display:block;font-size:27px;color:#d8b4fe;margin-top:5px}.stat span{font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(300px,390px) 1fr;gap:18px;align-items:start}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.full{grid-column:1/-1}
+.game-choice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 15px}
+.game-choice button{background:#21182e;border:1px solid #4b3560}.game-choice button.active{background:linear-gradient(110deg,#7e22ce,#a21caf);border-color:#d8b4fe}
+.checkline{display:flex;align-items:center;gap:9px;margin:14px 0;color:#e9ddf5;font-size:14px}.checkline input{width:18px;height:18px;margin:0;accent-color:#a855f7}
+.form-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
+.toolbar{display:grid;grid-template-columns:1fr 170px;gap:10px;margin-bottom:13px}
+.unit{display:flex;gap:13px;align-items:center;padding:13px;margin:10px 0;background:#100b18;border:1px solid #352446;border-radius:13px}
+.unit img{width:68px;height:68px;object-fit:cover;border-radius:10px;background:#241832}
+.unit-info{min-width:0;flex:1}.unit-title{font-weight:800;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.6}
+.unit-actions{display:flex;gap:6px;flex-wrap:wrap}.unit-actions button{padding:8px 10px;font-size:12px}
+.section{margin-top:18px}.order{padding:15px;margin:10px 0;border:1px solid #352446;background:#100b18;border-radius:13px}.order-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.order-items{white-space:pre-line;color:#d7c9e5;font-size:13px;margin:10px 0}
+#status{white-space:pre-wrap;color:#d8b4fe;font-size:13px;margin:15px 0 0;min-height:18px}
+.muted{color:var(--muted);font-size:12px}.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed #49345f;border-radius:12px}
+.hidden{display:none!important}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.wrap{padding:13px}.card{padding:16px}.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:22px}.toolbar{grid-template-columns:1fr}.unit{align-items:flex-start;flex-wrap:wrap}.unit-actions{width:100%;padding-left:81px}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}header{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="login" class="card login-card">
+    <div class="brand">RB<span>SHOP</span> / ADMIN</div>
+    <p class="sub">Панель управления магазином</p>
+    <label for="email">Почта администратора</label><input id="email" type="email" autocomplete="username" placeholder="Email">
+    <label for="password">Пароль</label><input id="password" type="password" autocomplete="current-password" placeholder="Пароль">
+    <button id="loginBtn" style="width:100%;margin-top:12px">Войти в панель</button>
+    <p id="loginStatus" class="muted" style="margin:13px 0 0"></p>
+  </section>
+
+  <div id="panel">
+    <header>
+      <div><div class="brand">RB<span>SHOP</span> <span style="color:#8b7a9d">/ ADMIN</span></div><div class="sub">Управление каталогом и заявками</div></div>
+      <div class="top-actions"><button class="secondary" id="refreshAll">Обновить данные</button><button class="ghost" id="logoutBtn">Выйти</button></div>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><span>Всего юнитов</span><strong id="statUnits">—</strong></div>
+      <div class="stat"><span>В наличии</span><strong id="statAvailable">—</strong></div>
+      <div class="stat"><span>Заявок</span><strong id="statOrders">—</strong></div>
+    </div>
+
+    <div class="layout">
+      <section class="card">
+        <h2 id="formTitle">＋ Добавить юнита</h2>
+        <div class="muted">Выбери каталог, заполни данные и сохрани товар.</div>
+        <label>Каталог</label>
+        <div class="game-choice">
+          <button type="button" class="active" data-game="ttd">TTD</button>
+          <button type="button" data-game="legacy">LEGACY TTD</button>
+        </div>
+        <div class="form-grid">
+          <div class="full"><label for="name">Название юнита *</label><input id="name" placeholder="Например, Titan Cameraman"></div>
+          <div class="full"><label for="rarity">Редкость (можно написать любую)</label><input id="rarity" placeholder="Например, Secret, Mythic, Limited..."></div>
+          <div class="full"><label for="description">Описание</label><textarea id="description" placeholder="Описание юнита"></textarea></div>
+          <div class="full"><label for="image">Ссылка на изображение</label><input id="image" type="url" placeholder="https://..."></div>
+          <div class="full"><label>Наличие</label><select id="availability"><option value="true">В наличии</option><option value="false">Нет в наличии</option></select></div>
+          <div><label for="price_uah">Цена (₴)</label><input id="price_uah" type="number" min="0" step="0.01" placeholder="0"></div>
+          <div><label for="price_rub">Цена (₽)</label><input id="price_rub" type="number" min="0" step="0.01" placeholder="0"></div>
+          <div class="full"><label for="price_usd">Цена ($)</label><input id="price_usd" type="number" min="0" step="0.01" placeholder="0"></div>
+        </div>
+        <div class="form-buttons"><button id="saveBtn">Добавить юнита</button><button id="cancelEdit" class="secondary hidden">Отмена</button></div>
+      </section>
+
+      <div>
+        <section class="card">
+          <h2>Каталог юнитов</h2>
+          <div class="toolbar"><input id="unitSearch" placeholder="Поиск по названию..."><select id="gameFilter"><option value="all">Все каталоги</option><option value="ttd">TTD</option><option value="legacy">LEGACY TTD</option></select></div>
+          <div id="units"><div class="empty">Загрузка каталога...</div></div>
+        </section>
+        <section class="card section">
+          <h2>📦 Заявки</h2>
+          <div class="top-actions" style="margin-bottom:12px"><button class="secondary" id="refreshOrders">Обновить заявки</button></div>
+          <div id="orders"><div class="empty">Загрузка заявок...</div></div>
+        </section>
+      </div>
+    </div>
+    <p id="status"></p>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL="https://xkyjsrsijebtvdwlvval.supabase.co";
+const SUPABASE_KEY="sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let activeGame="ttd", editingId=null, allUnits=[], allOrders=[];
+const fields=["name","rarity","description","image","price_uah","price_rub","price_usd"];
+
+function say(message){$("status").textContent=message}
+function priceValue(id){const raw=$(id).value.trim();if(!raw)return null;const n=Number(raw);if(!Number.isFinite(n)||n<0)throw new Error("Цена должна быть неотрицательным числом.");return n}
+function selectGame(game){activeGame=game;document.querySelectorAll("[data-game]").forEach(b=>b.classList.toggle("active",b.dataset.game===game))}
+function resetForm(){editingId=null;fields.forEach(id=>$(id).value="");$("availability").value="true";$("formTitle").textContent="＋ Добавить юнита";$("saveBtn").textContent="Добавить юнита";$("cancelEdit").classList.add("hidden")}
+function startEdit(u){editingId=u.id;selectGame(u.game||"ttd");$("name").value=u.name||"";$("rarity").value=u.rarity||"";$("description").value=u.description||"";$("image").value=u.image_url||"";$("availability").value=String(!!u.availability);$("price_uah").value=u.price_uah??"";$("price_rub").value=u.price_rub??"";$("price_usd").value=u.price_usd??"";$("formTitle").textContent="✎ Редактировать юнита";$("saveBtn").textContent="Сохранить изменения";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})}
+
+async function checkAdmin(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){$("login").style.display="block";$("panel").style.display="none";return}
+ const {data,error}=await db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle();
+ if(error||!data){$("loginStatus").textContent="У этого аккаунта нет прав администратора.";await db.auth.signOut();return}
+ $("login").style.display="none";$("panel").style.display="block";await Promise.all([loadUnits(),loadOrders()]);
+}
+$("loginBtn").onclick=async()=>{ $("loginStatus").textContent="Выполняется вход...";const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){$("loginStatus").textContent="Ошибка входа: "+error.message;return}await checkAdmin() };
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});
+
+async function loadUnits(){
+ $("units").innerHTML='<div class="empty">Загрузка...</div>';
+ const {data,error}=await db.from("units").select("id,name,rarity,description,image_url,availability,price_uah,price_rub,price_usd,game").order("created_at",{ascending:false});
+ if(error){$("units").textContent="Ошибка загрузки: "+error.message;return}
+ allUnits=data||[];renderUnits();$("statUnits").textContent=allUnits.length;$("statAvailable").textContent=allUnits.filter(u=>u.availability).length;
+}
+function renderUnits(){
+ const q=$("unitSearch").value.trim().toLowerCase(),g=$("gameFilter").value;
+ const list=allUnits.filter(u=>(g==="all"||(u.game||"ttd")===g)&&(u.name||"").toLowerCase().includes(q));
+ const box=$("units");box.innerHTML="";
+ if(!list.length){box.innerHTML='<div class="empty">Юниты не найдены.</div>';return}
+ list.forEach(u=>{
+  const card=document.createElement("div");card.className="unit";
+  if(u.image_url){const img=document.createElement("img");img.src=u.image_url;img.alt="";img.onerror=()=>img.style.display="none";card.appendChild(img)}
+  const info=document.createElement("div");info.className="unit-info";
+  const title=document.createElement("div");title.className="unit-title";title.textContent=(u.name||"Без названия")+" — "+(u.rarity||"Без редкости");
+  const meta=document.createElement("div");meta.className="meta";meta.textContent=((u.game||"ttd")==="legacy"?"LEGACY TTD":"TTD")+" • "+(u.availability?"В наличии":"Нет в наличии")+"\n"+(u.price_uah??"—")+" ₴ | "+(u.price_rub??"—")+" ₽ | "+(u.price_usd??"—")+" $";
+  info.append(title,meta);card.appendChild(info);
+  const actions=document.createElement("div");actions.className="unit-actions";
+  const edit=document.createElement("button");edit.className="secondary";edit.textContent="Изменить";edit.onclick=()=>startEdit(u);
+  const del=document.createElement("button");del.className="danger";del.textContent="Удалить";del.onclick=()=>deleteUnit(u.id);
+  actions.append(edit,del);card.appendChild(actions);box.appendChild(card);
+ });
+}
+$("unitSearch").addEventListener("input",renderUnits);$("gameFilter").addEventListener("change",renderUnits);
+document.querySelectorAll(".game-choice [data-game]").forEach(b=>b.onclick=()=>selectGame(b.dataset.game));
+$("cancelEdit").onclick=resetForm;
+
+$("saveBtn").onclick=async()=>{
+ const name=$("name").value.trim(),rarity=$("rarity").value.trim();
+ if(!name){say("Введи название юнита.");return}
+ if(!rarity){say("Напиши редкость юнита.");return}
+ let price_uah,price_rub,price_usd;try{price_uah=priceValue("price_uah");price_rub=priceValue("price_rub");price_usd=priceValue("price_usd")}catch(e){say(e.message);return}
+ const record={name,rarity,description:$("description").value.trim(),image_url:$("image").value.trim()||null,availability:$("availability").value==="true",price_uah,price_rub,price_usd,game:activeGame};
+ const btn=$("saveBtn");btn.disabled=true;btn.textContent="Сохранение...";
+ const result=editingId?await db.from("units").update(record).eq("id",editingId):await db.from("units").insert([record]);
+ btn.disabled=false;btn.textContent=editingId?"Сохранить изменения":"Добавить юнита";
+ if(result.error){say("Ошибка сохранения: "+result.error.message);return}
+ say(editingId?"Изменения сохранены.":"Юнит добавлен в "+(activeGame==="legacy"?"LEGACY TTD":"TTD")+".");resetForm();await loadUnits();
+};
+async function deleteUnit(id){if(!confirm("Точно удалить этого юнита?"))return;const {error}=await db.from("units").delete().eq("id",id);if(error){say("Ошибка удаления: "+error.message);return}say("Юнит удалён.");await loadUnits()}
+
+async function loadOrders(){
+ $("orders").innerHTML='<div class="empty">Загрузка заявок...</div>';
+ const {data,error}=await db.from("orders").select("id,roblox_username,items,status,created_at").order("created_at",{ascending:false});
+ if(error){$("orders").textContent="Ошибка загрузки: "+error.message;return}
+ allOrders=data||[];$("statOrders").textContent=allOrders.length;
+ const ids=[...new Set(allOrders.flatMap(o=>(Array.isArray(o.items)?o.items:[]).map(i=>String(i.unit_id))))];
+ let names={};if(ids.length){const r=await db.from("units").select("id,name").in("id",ids);if(!r.error)(r.data||[]).forEach(u=>names[String(u.id)]=u.name)}
+ const box=$("orders");box.innerHTML="";
+ if(!allOrders.length){box.innerHTML='<div class="empty">Заявок пока нет.</div>';return}
+ allOrders.forEach(o=>{
+  const card=document.createElement("div");card.className="order";
+  const head=document.createElement("div");head.className="order-head";
+  const who=document.createElement("b");who.textContent="Заявка: "+(o.roblox_username||"Без имени");
+  const date=document.createElement("span");date.className="muted";date.textContent=new Date(o.created_at).toLocaleString("ru-RU");head.append(who,date);
+  const items=document.createElement("div");items.className="order-items";items.textContent=(Array.isArray(o.items)?o.items:[]).map(i=>(names[String(i.unit_id)]||"Юнит "+i.unit_id)+" × "+i.quantity).join("\n")||"Состав заявки не указан";
+  const row=document.createElement("div");row.className="toolbar";const sel=document.createElement("select");
+  const labels={new:"Новая",processing:"В обработке",completed:"Завершена",cancelled:"Отменена"};
+  Object.entries(labels).forEach(([v,t])=>{const op=document.createElement("option");op.value=v;op.textContent=t;sel.appendChild(op)});sel.value=o.status||"new";
+  const save=document.createElement("button");save.textContent="Сохранить статус";save.onclick=()=>updateOrder(o.id,sel.value,save);row.append(sel,save);
+  card.append(head,items,row);box.appendChild(card);
+ });
+}
+async function updateOrder(id,newStatus,button){
+ button.disabled=true;const updateData={status:newStatus,completed_at:newStatus==="completed"?new Date().toISOString():null};
+ const {error}=await db.from("orders").update(updateData).eq("id",id);
+ button.disabled=false;if(error){say("Ошибка изменения статуса: "+error.message);return}say("Статус заявки обновлён.");await loadOrders();
+}
+$("refreshOrders").onclick=loadOrders;$("refreshAll").onclick=async()=>{await Promise.all([loadUnits(),loadOrders()]);say("Данные обновлены.")};
+$("logoutBtn").onclick=async()=>{await db.auth.signOut();$("panel").style.display="none";$("login").style.display="block";$("loginStatus").textContent="Ты вышел из аккаунта."};
+checkAdmin();
+</script>
+</body>
+</html>

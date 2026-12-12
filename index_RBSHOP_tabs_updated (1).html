@@ -1,0 +1,1382 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0712">
+<title>RBSHOP — TTD Universe</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #0b0712;
+  color: #fff;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  height: 75px;
+  padding: 0 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #120c1d;
+  border-bottom: 1px solid #38204e;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: 900;
+  color: #b45aff;
+}
+
+.logo span {
+  color: white;
+}
+
+nav {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+nav a {
+  color: #ddd;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+nav a:hover {
+  color: #c084fc;
+}
+
+.hero {
+  min-height: 360px;
+  padding: 85px 20px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at center,
+    #482078 0%, #1c102e 48%, #0b0712 100%);
+}
+
+.hero h1 {
+  font-size: clamp(35px, 8vw, 65px);
+  margin-bottom: 18px;
+}
+
+.hero h1 span {
+  color: #c084fc;
+}
+
+.hero p {
+  color: #d1c3df;
+  line-height: 1.7;
+}
+  
+.hero-logo {
+  position: relative;
+  display: inline-block;
+  padding: 20px 8px;
+  isolation: isolate;
+}
+
+.hero-logo-text {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+}
+
+.hero-garland {
+  position: absolute;
+  top: -12px;
+  left: -10px;
+  width: calc(100% + 20px);
+  height: calc(100% + 24px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hero-garland path {
+  fill: none;
+  stroke: #a88bbd;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px #c084fc);
+}
+
+.hero-garland-back {
+  z-index: 1;
+}
+
+.hero-garland-front {
+  z-index: 3;
+}
+
+.btn {
+  display: inline-block;
+  padding: 14px 25px;
+  margin-top: 25px;
+  background: #922ce0;
+  border-radius: 9px;
+  color: white;
+  font-weight: bold;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: #ad50ff;
+}
+
+.container {
+  max-width: 1150px;
+  margin: auto;
+  padding: 45px 20px;
+}
+
+h2 {
+  font-size: 28px;
+  margin-bottom: 25px;
+}
+
+h2 span {
+  color: #b45aff;
+}
+
+.search {
+  width: 100%;
+  padding: 15px;
+  background: #171020;
+  border: 1px solid #49305e;
+  border-radius: 10px;
+  color: white;
+  font-size: 16px;
+  outline: none;
+  margin-bottom: 18px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 25px;
+}
+
+.filters button {
+  background: #21152f;
+  border: 1px solid #49305e;
+  color: white;
+  border-radius: 8px;
+  padding: 11px 17px;
+  cursor: pointer;
+}
+
+.filters button.active {
+  background: #8e2bd7;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit, minmax(210px, 1fr)
+  );
+  gap: 18px;
+}
+
+.card {
+  background: #171020;
+  border: 1px solid #39254d;
+  border-radius: 14px;
+  padding: 15px;
+  transition: .2s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: #b45aff;
+}
+
+.unit-image {
+  height: 160px;
+  border-radius: 10px;
+  background: linear-gradient(135deg,#452064,#171020);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 55px;
+  margin-bottom: 15px;
+}
+
+.card h3 {
+  margin-bottom: 9px;
+}
+
+.rarity {
+  color: #c084fc;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.unit-prices {
+  background: #21152f;
+  border: 1px solid #49305e;
+  border-radius: 8px;
+  padding: 10px;
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.unit-prices strong {
+  color: #c084fc;
+}
+
+.unit-availability {
+  font-size: 13px;
+  margin: 10px 0;
+  color: #4ade80;
+}
+
+.unit-availability.unavailable {
+  color: #ff7070;
+}
+.details {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 8px;
+  background: #7426ad;
+  color: white;
+  cursor: pointer;
+}
+
+.details:hover {
+  background: #963be0;
+}
+
+.empty {
+  color: #aaa;
+  padding: 20px 0;
+}
+
+footer {
+  text-align: center;
+  padding: 35px 15px;
+  border-top: 1px solid #39254d;
+  color: #94869f;
+  line-height: 2;
+}
+
+@media(max-width: 520px) {
+  header {
+    padding: 0 15px;
+  }
+
+  nav {
+    gap: 10px;
+  }
+
+  nav a {
+    font-size: 12px;
+  }
+
+  .logo {
+    font-size: 22px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 10px;
+  }
+
+  .unit-image {
+    height: 110px;
+  }
+
+  .card {
+    padding: 10px;
+  }
+}
+
+
+/* PREMIUM CHRISTMAS GARLAND */
+
+.garland {
+  position: fixed;
+  top: 75px;
+  left: 0;
+  width: 100%;
+  height: 90px;
+  z-index: 11;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 0.3s ease;
+}
+  .garland.hidden {
+  opacity: 0;
+  visibility: hidden;
+  }
+  
+  header {
+  isolation: isolate;
+  }
+  
+.garland svg {
+  width: 100%;
+  height: 90px;
+  overflow: visible;
+}
+
+.garland path {
+  fill: none;
+  stroke: #51405c;
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px #a855f7);
+}
+
+.bulb {
+  stroke: rgba(255,255,255,.7);
+  stroke-width: 1;
+  animation: bulbGlow 1.4s infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.bulb:nth-of-type(2n) {
+  animation-delay: .5s;
+}
+
+.bulb:nth-of-type(3n) {
+  animation-delay: 1s;
+}
+
+@keyframes bulbGlow {
+  from {
+    opacity: .55;
+    filter: brightness(.8) drop-shadow(0 0 2px currentColor);
+    transform: scale(.9);
+  }
+  to {
+    opacity: 1;
+    filter: brightness(1.8) drop-shadow(0 0 10px currentColor);
+    transform: scale(1.15);
+  }
+}
+  
+
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  pointer-events: none;
+  overflow: hidden;
+}
+.snow span {
+  position: absolute;
+  top: -30px;
+  pointer-events: none;
+  animation: fall linear infinite;
+}
+
+@keyframes fall {
+  from {
+    transform: translateY(-30px) rotate(0deg);
+  }
+  to {
+    transform: translateY(110vh) rotate(360deg);
+  }
+}
+
+.hero-rb {
+  position: relative;
+  display: inline-block;
+}
+
+.santa-hat {
+  position: absolute;
+  width: 48px;
+  height: 29px;
+  top: -14px;
+  left: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: radial-gradient(circle at 88% 12%, white 0 5px, transparent 5.5px);
+}
+
+.santa-hat::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 35px;
+  height: 21px;
+  background: #e32636;
+  border-radius: 70% 20% 0 0;
+}
+
+.santa-hat::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  bottom: 2px;
+  width: 39px;
+  height: 7px;
+  background: white;
+  border-radius: 8px;
+}
+  .menu-container {
+  position: relative;
+}
+  .account-link {
+  display: inline-block;
+  background: #922ce0;
+  color: white;
+  text-decoration: none;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: bold;
+  margin-right: 7px;
+  }
+
+.menu-btn {
+  background: #922ce0;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 7px 15px;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.dropdown-menu {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: 50px;
+  width: 180px;
+  background: #171020;
+  border: 1px solid #b45aff;
+  border-radius: 12px;
+  padding: 8px;
+  z-index: 500;
+  box-shadow: 0 5px 20px #0008;
+}
+
+.dropdown-menu a {
+  display: block;
+  color: white;
+  text-decoration: none;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.dropdown-menu a:hover {
+  background: #30203e;
+}
+  /* REVIEWS */
+.review-form {
+  background: #171020;
+  border: 1px solid #49305e;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 30px;
+}
+
+.review-form h3 {
+  margin-bottom: 15px;
+}
+
+.review-form input,
+.review-form select,
+.review-form textarea {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin-bottom: 12px;
+  background: #24152f;
+  color: white;
+  border: 1px solid #49305e;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.review-form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.review-card {
+  background: #171020;
+  border: 1px solid #49305e;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 12px;
+}
+
+.review-card .stars {
+  color: #facc15;
+  margin: 8px 0;
+}
+
+#reviewStatus {
+  margin-top: 12px;
+  color: #c084fc;
+}
+  #authBox {
+  display: none;
+  }
+  .game-tabs {
+  display: flex;
+  gap: 12px;
+  margin: 25px 0;
+}
+
+.game-tab {
+  flex: 1;
+  padding: 15px 10px;
+  border: 1px solid #593079;
+  border-radius: 12px;
+  background: #171020;
+  color: #c084fc;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.game-tab:hover {
+  border-color: #b45aff;
+  box-shadow: 0 0 15px #922ce044;
+}
+
+.game-tab.active {
+  background: linear-gradient(90deg, #7923c4, #b13aff);
+  color: white;
+  border-color: #b45aff;
+  box-shadow: 0 0 18px #922ce066;
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+<div class="garland">
+  <svg viewBox="0 0 1200 90" preserveAspectRatio="none">
+    <path d="M0 5 Q150 105 300 5 Q450 105 600 5 Q750 105 900 5 Q1050 105 1200 5"/>
+    <circle class="bulb" cx="75" cy="43" r="7" fill="#ff3333"/>
+    <circle class="bulb" cx="150" cy="68" r="7" fill="#33ff77"/>
+    <circle class="bulb" cx="225" cy="43" r="7" fill="#3388ff"/>
+    <circle class="bulb" cx="300" cy="5" r="7" fill="#ffff33"/>
+    <circle class="bulb" cx="375" cy="43" r="7" fill="#ff33cc"/>
+    <circle class="bulb" cx="450" cy="68" r="7" fill="#33ffff"/>
+    <circle class="bulb" cx="525" cy="43" r="7" fill="#ff8833"/>
+    <circle class="bulb" cx="600" cy="5" r="7" fill="#ff3333"/>
+    <circle class="bulb" cx="675" cy="43" r="7" fill="#33ff77"/>
+    <circle class="bulb" cx="750" cy="68" r="7" fill="#3388ff"/>
+    <circle class="bulb" cx="825" cy="43" r="7" fill="#ffff33"/>
+    <circle class="bulb" cx="900" cy="5" r="7" fill="#ff33cc"/>
+    <circle class="bulb" cx="975" cy="43" r="7" fill="#33ffff"/>
+    <circle class="bulb" cx="1050" cy="68" r="7" fill="#ff8833"/>
+    <circle class="bulb" cx="1125" cy="43" r="7" fill="#ff3333"/>
+  </svg>
+</div>
+  
+<div class="snow"></div>
+<header>
+  
+<div class="logo">RB<span>SHOP</span></div>
+
+<div class="menu-container">
+  <a href="account.html" class="account-link" id="accountLink">
+  👤 Войти
+  </a>
+  <button id="menuBtn" class="menu-btn">⋮</button>
+
+  <div id="dropdownMenu" class="dropdown-menu">
+    <a href="#catalog">🛒 Каталог</a>
+    <a href="#about">ℹ️ О нас</a>
+    <a href="#reviews">⭐ Отзывы</a>
+    <a href="#" id="supportMenuBtn">🤖 Поддержка</a>
+  </div>
+</div>
+  
+</header>
+
+<section class="hero" id="home">
+  
+<h1>WELCOME TO
+<span class="hero-logo">
+  <span class="hero-rb">
+    <span class="santa-hat"></span>RB
+  </span>SHOP
+</span>
+</h1>
+  
+  <p>Explore the Toilet Tower Defense Universe</p>
+  <p>Твой фан-каталог игровых юнитов.</p>
+  <a href="#catalog" class="btn">ОТКРЫТЬ КАТАЛОГ</a>
+</section>
+
+
+<main class="container" id="catalog">
+
+  <h2>НАШ <span>КАТАЛОГ</span></h2>
+
+  <div class="game-tabs">
+    <button class="game-tab active" data-game="ttd">
+      TTD
+    </button>
+
+    <button class="game-tab" data-game="legacy">
+      LEGACY TTD
+    </button>
+  </div>
+
+  <input
+    id="search"
+    class="search"
+    placeholder="🔍 Поиск юнита..."
+  >
+
+  <div class="filters">
+    <button class="active" data-filter="Все">Все</button>
+    <button data-filter="Mythic">Mythic</button>
+    <button data-filter="Godly">Godly</button>
+    <button data-filter="Legendary">Legendary</button>
+  </div>
+
+  <div class="grid" id="unitGrid"></div>
+
+</main>
+  
+
+<section class="container" id="reviews">
+  <div class="review-form" id="authBox">
+  <h3>👤 Аккаунт RBSHOP</h3>
+
+  <input
+    type="email"
+    id="authEmail"
+    placeholder="Твоя электронная почта"
+  >
+
+  <input
+    type="password"
+    id="authPassword"
+    placeholder="Пароль (минимум 6 символов)"
+  >
+
+  <button class="btn" type="button" id="registerBtn">
+    Регистрация
+  </button>
+
+  <button class="btn" type="button" id="loginBtn">
+    Войти
+  </button>
+
+  <button class="btn" type="button" id="logoutBtn" style="display:none">
+    Выйти
+  </button>
+
+  <p id="authStatus"></p>
+  </div>
+  <h2>ОТЗЫВЫ <span>ПОКУПАТЕЛЕЙ</span></h2>
+
+  <div class="review-form">
+    <h3>Оставить отзыв ⭐</h3>
+
+    <input
+      id="reviewUsername"
+      placeholder="Твой ник"
+      maxlength="30"
+    >
+
+    <select id="reviewRating">
+      <option value="5">⭐⭐⭐⭐⭐ — Отлично</option>
+      <option value="4">⭐⭐⭐⭐ — Хорошо</option>
+      <option value="3">⭐⭐⭐ — Нормально</option>
+      <option value="2">⭐⭐ — Плохо</option>
+      <option value="1">⭐ — Очень плохо</option>
+    </select>
+
+    <textarea
+      id="reviewMessage"
+      placeholder="Напиши свой отзыв..."
+      maxlength="500"
+    ></textarea>
+
+    <button class="btn" id="sendReview">
+      Отправить отзыв
+    </button>
+
+    <p id="reviewStatus"></p>
+  </div>
+
+  <h3>Отзывы пользователей</h3>
+  <div id="reviewsList"></div>
+</section>
+ <section class="container" id="about">
+  <h2>О <span>НАС</span></h2>
+
+  <div class="card" style="padding:25px; line-height:1.8;">
+
+    <h3 style="color:#c084fc; margin-bottom:15px;">
+      👑 Добро пожаловать в RBSHOP!
+    </h3>
+
+    <p>
+      RBSHOP — игровая площадка, созданная для сообщества геймеров.
+      Наша цель — объединить игроков разных игр в одном месте.
+    </p>
+
+    <h3 style="margin:22px 0 10px;">🚀 Наши цели</h3>
+
+    <p>🎮 Поддержка разных популярных игр.</p>
+    <p>🛒 Удобный каталог игровых предметов.</p>
+    <p>🤝 Возможность покупать и продавать предметы.</p>
+    <p>💜 Развитие игрового сообщества.</p>
+
+    <h3 style="margin:22px 0 10px; color:#c084fc;">
+      💜 Мы только начинаем!
+    </h3>
+
+    <p>
+      RBSHOP постоянно развивается.
+      Впереди новые возможности, игры и обновления!
+    </p>
+
+    <p style="margin-top:18px; color:#a78bbd;">
+      RBSHOP — больше возможностей для игроков!
+    </p>
+
+  </div>
+ </section> 
+<footer>
+  <div class="logo">RBSHOP</div>
+  <p>Toilet Tower Defense Fan Project</p>
+  <p>Неофициальный фан-проект, не связанный с Roblox.</p>
+  <p>© 2026 RBSHOP</p>
+</footer>
+  <button id="openCart" class="btn" style="
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  margin: 0;
+">
+  🛒 Корзина (<span id="cartCount">0</span>)
+  </button>
+  <div id="cartModal" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:300;
+  background:rgba(0,0,0,.8);
+  padding:20px;
+">
+  <div style="
+    max-width:500px;
+    margin:50px auto;
+    padding:20px;
+    background:#171020;
+    border:1px solid #b45aff;
+    border-radius:14px;
+    color:white;
+  ">
+    <h2>🛒 Корзина</h2>
+    <div id="cartItems"></div>
+    <p id="cartTotal"></p>
+    <div style="margin-top:15px;">
+  <input
+    id="robloxUsername"
+    type="text"
+    maxlength="20"
+    placeholder="Твой Roblox Username"
+    style="width:100%;padding:13px;border-radius:8px;background:#21152f;color:white;border:1px solid #49305e;margin-bottom:10px;"
+  >
+
+  <button id="submitOrder" class="btn" style="width:100%;margin-top:0;">
+    📝 Оформить заявку
+  </button>
+    </div>
+    <button id="clearCart" class="btn">Очистить</button>
+    <button id="closeCart" class="btn">Закрыть</button>
+  </div>
+  </div>
+
+
+<script>
+  let cart = JSON.parse(localStorage.getItem("rbshop_cart") || "{}");
+
+function saveCart() {
+  localStorage.setItem("rbshop_cart", JSON.stringify(cart));
+  updateCart();
+}
+
+function addToCart(id) {
+  const unit = units.find(u => u.id === id);
+
+  if (!unit || unit.availability === false) return;
+
+  cart[id] = (cart[id] || 0) + 1;
+  saveCart();
+}
+
+function changeQuantity(id, amount) {
+  cart[id] = (cart[id] || 0) + amount;
+
+  if (cart[id] <= 0) delete cart[id];
+
+  saveCart();
+}
+
+function removeFromCart(id) {
+  delete cart[id];
+  saveCart();
+}
+
+function updateCart() {
+  const items = document.getElementById("cartItems");
+  const count = document.getElementById("cartCount");
+  const total = document.getElementById("cartTotal");
+
+  if (!items || !count || !total) return;
+  if (typeof units === "undefined") return;
+
+  items.innerHTML = "";
+  let quantity = 0;
+  let uah = 0, rub = 0, usd = 0;
+
+  for (const id in cart) {
+    const unit = units.find(u => String(u.id) === String(id));
+    if (!unit) continue;
+
+    const q = cart[id];
+    quantity += q;
+    uah += (Number(unit.price_uah) || 0) * q;
+    rub += (Number(unit.price_rub) || 0) * q;
+    usd += (Number(unit.price_usd) || 0) * q;
+
+    const line = document.createElement("p");
+    line.textContent = `${unit.name} × ${q} — `;
+
+    const minus = document.createElement("button");
+    minus.textContent = "−";
+    minus.onclick = () => changeQuantity(id, -1);
+
+    const plus = document.createElement("button");
+    plus.textContent = "+";
+    plus.onclick = () => changeQuantity(id, 1);
+
+    const remove = document.createElement("button");
+    remove.textContent = "Удалить";
+    remove.onclick = () => removeFromCart(id);
+
+    line.append(minus, plus, remove);
+    items.appendChild(line);
+  }
+
+  count.textContent = quantity;
+  total.textContent =
+    `Итого: ${uah.toFixed(2)} грн | ${rub.toFixed(2)} ₽ | $${usd.toFixed(2)}`;
+}
+
+document.getElementById("openCart").onclick = () => {
+  document.getElementById("cartModal").style.display = "block";
+  updateCart();
+};
+
+document.getElementById("closeCart").onclick = () => {
+  document.getElementById("cartModal").style.display = "none";
+};
+
+document.getElementById("clearCart").onclick = () => {
+  cart = {};
+  saveCart();
+};
+const SUPABASE_URL = "https://xkyjsrsijebtvdwlvval.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let units = [];
+let activeFilter = "Все";
+let activeGame = "ttd";
+
+const grid = document.getElementById("unitGrid");
+const search = document.getElementById("search");
+
+
+function render() {
+  const query = search.value.toLowerCase();
+
+  const result = units.filter(unit => {
+    const unitGame = unit.game || "ttd";
+
+    return unitGame === activeGame &&
+      unit.name.toLowerCase().includes(query) &&
+      (activeFilter === "Все" || unit.rarity === activeFilter);
+  });
+
+  grid.innerHTML = "";
+
+  if (!result.length) {
+    grid.innerHTML = '<p class="empty">В базе пока нет юнитов.</p>';
+    return;
+  }
+
+  result.forEach(unit => {
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const image = document.createElement("div");
+    image.className = "unit-image";
+
+    const icons = {
+      "Titan Cameraman": "📷",
+      "Titan TV Man": "📺",
+      "Titan Speakerman": "🔊",
+      "Upgraded Titan": "⚡",
+      "Camera Unit": "🎥",
+      "TV Unit": "📺"
+    };
+
+    image.textContent = icons[unit.name] || "🧩";
+
+    if (unit.image_url) {
+      const photo = document.createElement("img");
+      photo.src = unit.image_url;
+      photo.alt = unit.name;
+      photo.style.width = "100%";
+      photo.style.height = "100%";
+      photo.style.objectFit = "contain";
+
+      photo.onerror = () => {
+        photo.remove();
+        image.textContent = icons[unit.name] || "🧩";
+      };
+
+      image.innerHTML = "";
+      image.appendChild(photo);
+    }
+
+    const name = document.createElement("h3");
+    name.textContent = unit.name;
+
+    const rarity = document.createElement("p");
+    rarity.className = "rarity";
+    rarity.textContent = unit.rarity;
+
+    const prices = document.createElement("div");
+    prices.className = "unit-prices";
+    prices.innerHTML = `
+      <strong>Цена:</strong><br>
+      🇺🇦 ${unit.price_uah != null ? Number(unit.price_uah).toFixed(2) + " грн" : "Не указана"}<br>
+      🇷🇺 ${unit.price_rub != null ? Number(unit.price_rub).toFixed(2) + " ₽" : "Не указана"}<br>
+      🇺🇸 ${unit.price_usd != null ? "$" + Number(unit.price_usd).toFixed(2) : "Не указана"}
+    `;
+
+    const availability = document.createElement("p");
+    availability.className = "unit-availability";
+
+    if (unit.availability === false) {
+      availability.textContent = "✖ Нет в наличии";
+      availability.classList.add("unavailable");
+    } else {
+      availability.textContent = "✔ В наличии";
+    }
+
+    const addButton = document.createElement("button");
+    addButton.className = "details";
+    addButton.textContent = unit.availability === false
+      ? "Нет в наличии"
+      : "🛒 В корзину";
+    addButton.disabled = unit.availability === false;
+    addButton.onclick = () => addToCart(unit.id);
+
+    card.append(image, name, rarity, prices, availability, addButton);
+    grid.appendChild(card);
+  });
+}
+  
+
+async function loadUnits() {
+  grid.innerHTML = '<p class="empty">Загрузка юнитов...</p>';
+
+  const { data, error } = await supabaseClient
+    .from("units")
+    .select("id, name, rarity, description, image_url, availability, price_uah, price_rub, price_usd, game");
+  if (error) {
+    console.log("Ошибка Supabase:", error);
+    grid.innerHTML =
+      '<p class="empty">Ошибка загрузки каталога.</p>';
+    return;
+  }
+
+  units = data || [];
+  updateCart();
+  render();
+}
+
+// ПЕРЕКЛЮЧЕНИЕ МЕЖДУ TTD И LEGACY TTD
+document.querySelectorAll(".game-tab").forEach(button => {
+  button.addEventListener("click", () => {
+    activeGame = button.dataset.game;
+
+    document.querySelectorAll(".game-tab").forEach(tab => {
+      tab.classList.toggle("active", tab === button);
+    });
+
+    activeFilter = "Все";
+    document.querySelectorAll(".filters button").forEach(filter => {
+      filter.classList.toggle("active", filter.dataset.filter === "Все");
+    });
+
+    render();
+  });
+});
+
+document.querySelectorAll(".filters button")
+.forEach(button => {
+  button.addEventListener("click", () => {
+    activeFilter = button.dataset.filter;
+
+    document.querySelectorAll(".filters button")
+    .forEach(b => b.classList.remove("active"));
+
+    button.classList.add("active");
+    render();
+  });
+});
+
+search.addEventListener("input", render);
+
+// СНЕГ
+const snow = document.querySelector(".snow");
+
+for (let i = 0; i < 55; i++) {
+  const flake = document.createElement("span");
+
+  flake.textContent = "❄";
+  flake.style.left = Math.random() * 100 + "%";
+  flake.style.fontSize = (10 + Math.random() * 16) + "px";
+  flake.style.opacity = 0.3 + Math.random() * 0.7;
+  flake.style.animationDuration = (6 + Math.random() * 10) + "s";
+  flake.style.animationDelay = (Math.random() * -15) + "s";
+
+  snow.appendChild(flake);
+}
+  // ОТПРАВКА ЗАЯВКИ
+document.getElementById("submitOrder").onclick = async () => {
+  const username = document.getElementById("robloxUsername").value.trim();
+
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
+    alert("Проверь Roblox Username (3–20 символов)!");
+    return;
+  }
+
+  const orderItems = Object.entries(cart).map(([id, quantity]) => ({
+    unit_id: id,
+    quantity: quantity
+  }));
+
+  if (orderItems.length === 0) {
+    alert("Корзина пустая!");
+    return;
+  }
+
+  const button = document.getElementById("submitOrder");
+  button.disabled = true;
+  button.textContent = "Отправка...";
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("orders")
+      .insert([{
+        roblox_username: username,
+        items: orderItems
+      }])
+      .select("id")
+      .single();
+
+    if (error) throw error;
+
+    const totalUAH = Object.entries(cart).reduce((sum, [id, quantity]) => {
+  const unit = units.find(u => String(u.id) === String(id));
+  return sum + (Number(unit?.price_uah) || 0) * quantity;
+}, 0);
+
+window.location.href =
+  "payment.html?id=" + encodeURIComponent(data.id) +
+  "&total=" + encodeURIComponent(totalUAH.toFixed(2));
+  } catch (error) {
+    console.error(error);
+    alert("Не удалось отправить заявку. Попробуй позже.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "📝 Оформить заявку";
+  }
+};
+
+// ЗАГРУЗКА ЮНИТОВ
+loadUnits();
+  // МЕНЮ ИЗ ТРЁХ ТОЧЕК
+const menuBtn = document.getElementById("menuBtn");
+const dropdownMenu = document.getElementById("dropdownMenu");
+
+menuBtn.onclick = (e) => {
+  e.stopPropagation();
+
+  dropdownMenu.style.display =
+    dropdownMenu.style.display === "block" ? "none" : "block";
+};
+
+document.addEventListener("click", (e) => {
+  if (!menuBtn.contains(e.target) &&
+      !dropdownMenu.contains(e.target)) {
+    dropdownMenu.style.display = "none";
+  }
+});
+// ===== АККАУНТЫ RBSHOP =====
+
+const authEmail = document.getElementById("authEmail");
+const authPassword = document.getElementById("authPassword");
+const authStatus = document.getElementById("authStatus");
+const registerBtn = document.getElementById("registerBtn");
+const loginBtn = document.getElementById("loginBtn");
+const logoutBtn = document.getElementById("logoutBtn");
+
+let currentUser = null;
+
+function updateAuthUI() {
+    const accountLink = document.getElementById("accountLink");
+
+  if (accountLink) {
+    accountLink.textContent = currentUser
+      ? "👤 " + (currentUser.user_metadata?.roblox_username || "Мой аккаунт")
+      : "👤 Войти";
+  }
+  registerBtn.style.display = currentUser ? "none" : "inline-block";
+  loginBtn.style.display = currentUser ? "none" : "inline-block";
+  logoutBtn.style.display = currentUser ? "inline-block" : "none";
+
+  authStatus.textContent = currentUser
+    ? "Ты вошёл как " + currentUser.email
+    : "Войди или зарегистрируйся, чтобы оставить отзыв.";
+
+  sendReview.disabled = !currentUser;
+}
+
+registerBtn.addEventListener("click", async () => {
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+
+  if (!email || password.length < 6) {
+    authStatus.textContent = "Введи email и пароль от 6 символов.";
+    return;
+  }
+
+  registerBtn.disabled = true;
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password
+  });
+
+  registerBtn.disabled = false;
+
+  if (error) {
+    authStatus.textContent = error.message;
+    return;
+  }
+
+  authStatus.textContent = data.session
+    ? "Регистрация успешна! Ты вошёл."
+    : "Проверь почту и подтверди регистрацию.";
+
+});
+
+loginBtn.addEventListener("click", async () => {
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    authStatus.textContent = error.message;
+  }
+});
+
+logoutBtn.addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    authStatus.textContent = error.message;
+  }
+});
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  currentUser = session?.user || null;
+  updateAuthUI();
+});
+
+// ===== ЗАГРУЗКА ОТЗЫВОВ =====
+
+async function loadReviews() {
+  const { data, error } = await supabaseClient
+    .from("reviews")
+    .select("id, username, rating, message, created_at")
+    .eq("status", "approved")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    reviewsList.textContent = "Не удалось загрузить отзывы.";
+    return;
+  }
+
+  reviewsList.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    reviewsList.textContent = "Пока отзывов нет. Будь первым!";
+    return;
+  }
+
+  data.forEach(review => {
+    const card = document.createElement("article");
+    card.className = "review-card";
+
+    const name = document.createElement("h4");
+    name.textContent = review.username;
+
+    const stars = document.createElement("div");
+    stars.className = "stars";
+    stars.textContent = "★".repeat(Number(review.rating)) +
+      "☆".repeat(5 - Number(review.rating));
+
+    const message = document.createElement("p");
+    message.textContent = review.message;
+
+    const date = document.createElement("small");
+    date.textContent = new Date(review.created_at)
+      .toLocaleDateString("ru-RU");
+
+    card.append(name, stars, message, date);
+    reviewsList.appendChild(card);
+  });
+}
+
+// ===== ОТПРАВКА ОТЗЫВА =====
+
+sendReview.addEventListener("click", async () => {
+  if (!currentUser) {
+    reviewStatus.textContent = "Сначала войди в аккаунт!";
+    return;
+  }
+
+  const username = reviewUsername.value.trim();
+  const rating = Number(reviewRating.value);
+  const message = reviewMessage.value.trim();
+
+  if (username.length < 2 || username.length > 30) {
+    reviewStatus.textContent = "Ник: от 2 до 30 символов.";
+    return;
+  }
+
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    reviewStatus.textContent = "Выбери оценку от 1 до 5.";
+    return;
+  }
+
+  if (message.length < 5 || message.length > 500) {
+    reviewStatus.textContent = "Отзыв: от 5 до 500 символов.";
+    return;
+  }
+
+  sendReview.disabled = true;
+  reviewStatus.textContent = "Отправляем...";
+
+  const { error } = await supabaseClient
+    .from("reviews")
+    .insert([{
+      user_id: currentUser.id,
+      username,
+      rating,
+      message,
+      status: "approved"
+    }]);
+
+  sendReview.disabled = !currentUser;
+
+  if (error) {
+    console.error(error);
+
+    reviewStatus.textContent = error.code === "23505"
+      ? "Ты уже оставлял отзыв с этого аккаунта!"
+      : "Ошибка отправки. Попробуй позже.";
+
+    return;
+  }
+
+  reviewStatus.textContent = "Спасибо за отзыв!";
+  reviewUsername.value = "";
+  reviewMessage.value = "";
+
+  await loadReviews();
+});
+
+loadReviews();
+
+supabaseClient.auth.getSession().then(({ data }) => {
+  currentUser = data.session?.user || null;
+  updateAuthUI();
+});
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+  currentUser = session?.user || null;
+  updateAuthUI();
+});
+const garland = document.querySelector(".garland");
+
+window.addEventListener("scroll", () => {
+  const move = Math.min(window.scrollY, 120);
+
+  garland.style.transform = `translateY(-${move}px)`;
+});
+window.addEventListener("scroll", () => {
+  const move = Math.min(window.scrollY, 120);
+
+  garland.style.transform = `translateY(-${move}px)`;
+});
+
+window.addEventListener("scroll", () => {
+  if (window.scrollY > 80) {
+    garland.classList.add("hidden");
+  } else {
+    garland.classList.remove("hidden");
+  }
+});
+    </script>
+  
+  
+
+</body>
+</html>

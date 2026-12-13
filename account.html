@@ -166,8 +166,12 @@ let recoveryMode = false;
 let verifiedRegisterRoblox = null;
 let verifiedEditRoblox = null;
 
+function normalizeRobloxUsername(username) {
+  return username.trim().replace(/^@+/, "").trim();
+}
+
 async function findRobloxUser(username) {
-  const clean = username.trim();
+  const clean = normalizeRobloxUsername(username);
   if (!/^[A-Za-z0-9_]{3,20}$/.test(clean)) {
     throw new Error("Ник должен содержать 3–20 символов: английские буквы, цифры или _.");
   }
@@ -196,7 +200,8 @@ async function lookupRoblox(inputId, buttonId, statusId, resultId, avatarId, nam
   const button = document.getElementById(buttonId);
   const status = document.getElementById(statusId);
   const resultBox = document.getElementById(resultId);
-  const username = input.value.trim();
+  const rawUsername = input.value.trim();
+  const username = normalizeRobloxUsername(rawUsername);
   button.disabled = true;
   status.textContent = "Ищу аккаунт в Roblox...";
   resultBox.style.display = "none";
@@ -204,7 +209,7 @@ async function lookupRoblox(inputId, buttonId, statusId, resultId, avatarId, nam
   else verifiedEditRoblox = null;
   try {
     const user = await findRobloxUser(username);
-    if (input.value.trim() !== username) throw new Error("Ник изменился. Проверь его ещё раз.");
+    if (normalizeRobloxUsername(input.value) !== username) throw new Error("Ник изменился. Проверь его ещё раз.");
     if (target === "register") verifiedRegisterRoblox = user;
     else verifiedEditRoblox = user;
     document.getElementById(nameId).textContent = user.name;
@@ -291,7 +296,7 @@ submitBtn.onclick = async () => {
   try {
     if (mode === "register") {
       const repeatPassword = document.getElementById("repeatPassword").value;
-      const robloxUsername = document.getElementById("robloxUsername").value.trim();
+      const robloxUsername = normalizeRobloxUsername(document.getElementById("robloxUsername").value);
 
       if (password.length < 6) throw new Error("Пароль должен содержать минимум 6 символов.");
       if (password !== repeatPassword) throw new Error("Пароли не совпадают.");
@@ -362,7 +367,8 @@ document.getElementById("saveUsernameBtn").onclick = async () => {
   const input = document.getElementById("editRobloxUsername");
   const status = document.getElementById("usernameStatus");
   const button = document.getElementById("saveUsernameBtn");
-  const username = input.value.trim();
+  const username = normalizeRobloxUsername(input.value);
+  input.value = username;
 
   if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
     status.textContent = "Ник должен содержать 3–20 символов: английские буквы, цифры или _";

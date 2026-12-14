@@ -106,7 +106,34 @@ button.secondary{background:#30223f;border:1px solid #523b68}button.danger{backg
         </section>
       </div>
     </div>
-    <p id="status"></p>
+    <section class="card section">
+  <h2>🏅 Управление значками</h2>
+
+  <label for="badgeNickname">Ник пользователя</label>
+  <input id="badgeNickname" placeholder="Введи ник на RBSHOP">
+
+  <label for="badgeType">Выбери значок</label>
+  <select id="badgeType">
+    <option value="moderator">Moderator</option>
+    <option value="verified">Верифицирован</option>
+    <option value="vip">VIP</option>
+    <option value="developer">Разработчик</option>
+    <option value="youtube">YouTube</option>
+    <option value="tiktok">TikTok</option>
+    <option value="seller">Продавец</option>
+    <option value="friend">Друг проекта</option>
+    <option value="beta">Бета-тестер</option>
+  </select>
+
+  <div class="form-buttons">
+    <button id="giveBadgeBtn">Выдать значок</button>
+    <button id="removeBadgeBtn" class="danger">Снять значок</button>
+  </div>
+
+  <div id="badgeStatus" class="muted"></div>
+</section>
+
+<p id="status"></p>
   </div>
 </div>
 

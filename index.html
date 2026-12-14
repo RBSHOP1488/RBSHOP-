@@ -1211,6 +1211,25 @@ const loginBtn = document.getElementById("loginBtn");
 const logoutBtn = document.getElementById("logoutBtn");
 
 let currentUser = null;
+  async function loadSellerNicknameForHeader(userId) {
+  const { data, error } = await supabaseClient
+    .from("seller_profiles")
+    .select("seller_nickname")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  if (currentUser?.id !== userId) return;
+
+  const name = document.querySelector("#accountLink .account-name");
+  if (name && data?.seller_nickname) {
+    name.textContent = data.seller_nickname;
+  }
+  }
 
 function updateAuthUI() {
     const accountLink = document.getElementById("accountLink");
@@ -1244,6 +1263,7 @@ function updateAuthUI() {
       name.className = "account-name";
       name.textContent = sellerNickname;
       accountLink.appendChild(name);
+      loadSellerNicknameForHeader(currentUser.id);
     }
   }
   registerBtn.style.display = currentUser ? "none" : "inline-block";

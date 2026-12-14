@@ -232,6 +232,67 @@ async function updateOrder(id,newStatus,button){
 }
 $("refreshOrders").onclick=loadOrders;$("refreshAll").onclick=async()=>{await Promise.all([loadUnits(),loadOrders()]);say("Данные обновлены.")};
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();$("panel").style.display="none";$("login").style.display="block";$("loginStatus").textContent="Ты вышел из аккаунта."};
+  async function manageBadge(remove = false) {
+  const nickname = $("badgeNickname").value.trim();
+  const type = $("badgeType").value;
+  const status = $("badgeStatus");
+
+  if (!nickname) {
+    status.textContent = "Введи ник пользователя.";
+    return;
+  }
+
+  status.textContent = "Обработка...";
+
+  try {
+    const { data: profile, error: findError } = await db
+      .from("seller_profiles")
+      .select("user_id")
+      .ilike("seller_nickname", nickname)
+      .maybeSingle();
+
+    if (findError) throw findError;
+    if (!profile) throw new Error("Пользователь с таким ником не найден.");
+
+    const userId = profile.user_id;
+    let result;
+
+    if (type === "verified") {
+      result = remove
+        ? await db.from("user_badges")
+            .upsert({ user_id: userId, is_verified: false }, { onConflict: "user_id" })
+        : await db.from("user_badges")
+            .upsert({ user_id: userId, is_verified: true }, { onConflict: "user_id" });
+    } else if (type === "moderator") {
+      result = remove
+        ? await db.from("user_roles").delete().eq("user_id", userId).eq("role", "moderator")
+        : await db.from("user_roles").insert({ user_id: userId, role: "moderator" });
+
+      if (!remove && result.error?.code === "23505") result = { error: null };
+    } else {
+      result = remove
+        ? await db.from("user_badge_awards").delete()
+            .eq("user_id", userId).eq("badge_type", type)
+        : await db.from("user_badge_awards").insert({
+            user_id: userId,
+            badge_type: type
+          });
+
+      if (!remove && result.error?.code === "23505") result = { error: null };
+    }
+
+    if (result.error) throw result.error;
+
+    status.textContent = remove
+      ? "Значок снят!"
+      : "Значок успешно выдан!";
+  } catch (error) {
+    status.textContent = "Ошибка: " + error.message;
+  }
+}
+
+$("giveBadgeBtn").onclick = () => manageBadge(false);
+$("removeBadgeBtn").onclick = () => manageBadge(true);
 checkAdmin();
 </script>
 </body>

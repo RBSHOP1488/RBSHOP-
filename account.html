@@ -18,7 +18,15 @@
 <div id="loggedIn"><h2>Добро пожаловать!</h2>
 <div class="profile-avatar-wrap"><img id="profileAvatar" class="profile-avatar" alt="Аватар профиля" style="display:none"><div id="avatarPlaceholder" class="avatar-placeholder">👤</div><input type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden><div class="avatar-actions"><button type="button" id="chooseAvatarBtn">ИЗМЕНИТЬ АВАТАР</button><button type="button" id="removeAvatarBtn" style="display:none">УДАЛИТЬ</button></div><p class="avatar-hint">PNG, JPG, WEBP или GIF · максимум 5 МБ</p><p class="avatar-status" id="avatarStatus"></p></div>
 <p id="accountInfo"></p>
-<div class="seller-box"><h3>Ник продавца</h3><p class="seller-description">Отдельный ник для профиля продавца. Он не меняет твой ник Roblox. 3–20 символов: английские буквы, цифры и _.</p><div class="field" style="margin-bottom:8px"><input type="text" id="sellerNickname" placeholder="Например: Vlad_123" maxlength="20" minlength="3" autocomplete="off"></div><button class="main-btn" id="saveSellerNicknameBtn" type="button">СОХРАНИТЬ НИК ПРОДАВЦА</button><p class="seller-status" id="sellerNicknameStatus"></p></div>
+  <div class="seller-box">
+  <h3>Придумай ник</h3>
+  <p class="seller-description">Создание ника с @ обязательно. Например: @Vlad123</p>
+  <div class="field" style="margin-bottom:8px">
+    <input type="text" id="sellerNickname" placeholder="@Vlad123" maxlength="21" minlength="4" autocomplete="off">
+  </div>
+  <button class="main-btn" id="saveSellerNicknameBtn" type="button">СОХРАНИТЬ НИК</button>
+  <p class="seller-status" id="sellerNicknameStatus"></p>
+  </div>
 <div class="field" style="text-align:left"><label for="editRobloxUsername">Твой ник Roblox</label><div class="roblox-lookup"><input type="text" id="editRobloxUsername" placeholder="Например: Player123" maxlength="21" autocomplete="off"><button class="lookup-btn" type="button" id="editLookupRobloxBtn">Найти</button></div><div class="roblox-result" id="editRobloxResult"><img id="editRobloxAvatar" alt="Аватар Roblox"><div><strong id="editRobloxName"></strong><small id="editRobloxDisplay"></small></div></div></div><button class="main-btn" id="saveUsernameBtn" type="button">СОХРАНИТЬ НИК</button><p class="lookup-status" id="editRobloxStatus"></p><p id="usernameStatus" style="color:#c084fc;line-height:1.5;margin-top:12px"></p><button class="main-btn" id="logoutBtn" type="button">ВЫЙТИ ИЗ АККАУНТА</button></div>
 <a class="back" href="index.html">← Вернуться в магазин</a></div>
 <script>

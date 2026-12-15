@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#0b0712">
+<title>Аккаунт — RBSHOP</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{min-height:100vh;background:#0b0712;color:white;font-family:Arial,sans-serif;display:flex;justify-content:center;align-items:center;padding:20px}.account{width:100%;max-width:440px;background:#171020;border:1px solid #593079;border-radius:20px;padding:28px;box-shadow:0 0 35px #922ce033}.logo{text-align:center;font-size:34px;font-weight:900;margin-bottom:10px}.logo span{color:#b45aff}.subtitle{text-align:center;color:#aaa;margin-bottom:25px}.tabs{display:flex;gap:10px;margin-bottom:22px}.tabs button{flex:1;padding:12px;border:1px solid #49305e;border-radius:9px;background:#24152f;color:white;font-size:15px;cursor:pointer}.tabs button.active{background:#922ce0;border-color:#b45aff}.field{margin-bottom:15px}.field label{display:block;margin-bottom:7px;color:#d8c4e8;font-size:14px}.field input{width:100%;padding:14px;background:#24152f;color:white;border:1px solid #49305e;border-radius:9px;outline:none;font-size:15px}.field input:focus{border-color:#b45aff}.roblox-lookup{display:flex;gap:8px}.roblox-lookup input{min-width:0;flex:1}.lookup-btn{border:1px solid #a855f7;background:#38204d;color:#fff;border-radius:9px;padding:0 13px;font-weight:bold;cursor:pointer}.lookup-btn:disabled{opacity:.6;cursor:wait}.roblox-result{display:none;align-items:center;gap:12px;margin-top:10px;padding:10px;border:1px solid #593079;border-radius:12px;background:#21152d}.roblox-result img{width:54px;height:54px;border-radius:12px;object-fit:cover}.roblox-result small{display:block;color:#bda9ca;margin-top:4px}.lookup-status{color:#c084fc;font-size:13px;margin-top:8px;line-height:1.4}.main-btn{width:100%;padding:14px;background:linear-gradient(90deg,#7923c4,#b13aff);color:white;border:none;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:8px}.main-btn:disabled{opacity:.6;cursor:wait}#status,#resetStatus{text-align:center;color:#c084fc;margin-top:16px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-line}.back{display:block;text-align:center;color:#c084fc;text-decoration:none;margin-top:22px}#loggedIn{display:none;text-align:center}#loggedIn h2{margin-bottom:15px}#accountInfo{color:#c084fc;line-height:1.7;margin-bottom:15px;overflow-wrap:anywhere;white-space:pre-line}#resetPanel{display:none}#resetPanel h2{text-align:center;margin-bottom:10px}.reset-description{color:#aaa;text-align:center;margin-bottom:22px;line-height:1.5}.profile-avatar-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 0 20px}.profile-avatar{width:112px;height:112px;border-radius:50%;object-fit:cover;border:3px solid #b45aff;box-shadow:0 0 24px #922ce077;background:#24152f}.avatar-placeholder{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;border:2px dashed #8650a8;background:#24152f;color:#c084fc;font-size:38px}.avatar-actions{display:flex;gap:8px;width:100%}.avatar-actions button{flex:1;padding:10px 8px;border:1px solid #75439a;border-radius:9px;background:#2a1938;color:#fff;font-weight:bold;cursor:pointer}.avatar-actions button:disabled{opacity:.6;cursor:wait}.avatar-hint{font-size:12px;color:#a994b9;line-height:1.4}.avatar-status{font-size:13px;color:#c084fc;line-height:1.4;overflow-wrap:anywhere}.seller-box{margin:18px 0;padding:15px;text-align:left;background:#21152d;border:1px solid #593079;border-radius:13px}.seller-box h3{font-size:16px;margin-bottom:7px}.seller-description{font-size:12px;color:#bda9ca;line-height:1.45;margin-bottom:12px}.seller-status{font-size:12px;color:#c084fc;line-height:1.4;margin-top:9px;overflow-wrap:anywhere}
+</style>
+</head><body><div class="account">
+<div class="logo">RB<span>SHOP</span></div><p class="subtitle">Твой игровой аккаунт</p>
+<div id="authPanel"><div class="tabs"><button id="loginTab" class="active" type="button">Войти</button><button id="registerTab" type="button">Регистрация</button></div>
+<div class="field"><label>Email</label><input type="email" id="email" placeholder="Твоя почта" autocomplete="email"></div>
+<div class="field"><label>Пароль</label><input type="password" id="password" placeholder="Пароль" autocomplete="current-password"></div>
+<div id="registerFields" style="display:none"><div class="field"><label>Повторить пароль</label><input type="password" id="repeatPassword" placeholder="Повтори пароль" autocomplete="new-password"></div><div class="field"><label>Твой ник Roblox</label><div class="roblox-lookup"><input type="text" id="robloxUsername" placeholder="Например: Player123" maxlength="21" autocomplete="off"><button class="lookup-btn" type="button" id="lookupRobloxBtn">Найти</button></div><div class="roblox-result" id="registerRobloxResult"><img id="registerRobloxAvatar" alt="Аватар Roblox"><div><strong id="registerRobloxName"></strong><small id="registerRobloxDisplay"></small></div></div><p class="lookup-status" id="registerRobloxStatus"></p></div>
+<div class="field">
+  <label>Придумай ник</label>
+  <input type="text" id="registerSellerNickname" placeholder="@Vlad123" maxlength="9">
+  <p class="lookup-status">От 3 до 8 символов после @. Регистр не учитывается.</p>
+</div>
+</div>
+<button type="button" id="forgotPassword" style="display:block;margin:0 auto 12px;background:none;border:none;color:#c084fc;cursor:pointer;font-size:14px">Забыли пароль?</button><button class="main-btn" id="submitBtn" type="button">ВОЙТИ</button><p id="status"></p></div>
+<div id="resetPanel"><h2>Новый пароль</h2><p class="reset-description">Придумай новый пароль для своего аккаунта RBSHOP.</p><div class="field"><label>Новый пароль</label><input type="password" id="newPassword" placeholder="Минимум 6 символов" autocomplete="new-password"></div><div class="field"><label>Повтори новый пароль</label><input type="password" id="confirmNewPassword" placeholder="Повтори пароль" autocomplete="new-password"></div><button class="main-btn" id="savePasswordBtn" type="button">СОХРАНИТЬ НОВЫЙ ПАРОЛЬ</button><p id="resetStatus"></p></div>
+<div id="loggedIn"><h2>Добро пожаловать!</h2>
+<div class="profile-avatar-wrap"><img id="profileAvatar" class="profile-avatar" alt="Аватар профиля" style="display:none"><div id="avatarPlaceholder" class="avatar-placeholder">👤</div><input type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden><div class="avatar-actions"><button type="button" id="chooseAvatarBtn">ИЗМЕНИТЬ АВАТАР</button><button type="button" id="removeAvatarBtn" style="display:none">УДАЛИТЬ</button></div><p class="avatar-hint">PNG, JPG, WEBP или GIF · максимум 5 МБ</p><p class="avatar-status" id="avatarStatus"></p></div>
+<p id="accountInfo"></p>
+  <div class="seller-box">
+  <h3>Придумай ник</h3>
+  <p class="seller-description">Создание ника с @ обязательно. Например: @Vlad123</p>
+  <div class="field" style="margin-bottom:8px">
+    <input type="text" id="sellerNickname" placeholder="@Vlad123" maxlength="9" minlength="4" autocomplete="off">
+  </div>
+  <button class="main-btn" id="saveSellerNicknameBtn" type="button">СОХРАНИТЬ НИК</button>
+  <p class="seller-status" id="sellerNicknameStatus"></p>
+  </div>
+<div class="field" style="text-align:left"><label for="editRobloxUsername">Твой ник Roblox</label><div class="roblox-lookup"><input type="text" id="editRobloxUsername" placeholder="Например: Player123" maxlength="21" autocomplete="off"><button class="lookup-btn" type="button" id="editLookupRobloxBtn">Найти</button></div><div class="roblox-result" id="editRobloxResult"><img id="editRobloxAvatar" alt="Аватар Roblox"><div><strong id="editRobloxName"></strong><small id="editRobloxDisplay"></small></div></div></div><button class="main-btn" id="saveUsernameBtn" type="button">СОХРАНИТЬ НИК</button><p class="lookup-status" id="editRobloxStatus"></p><p id="usernameStatus" style="color:#c084fc;line-height:1.5;margin-top:12px"></p><button class="main-btn" id="logoutBtn" type="button">ВЫЙТИ ИЗ АККАУНТА</button></div>
+<a class="back" href="index.html">← Вернуться в магазин</a></div>
+<script>
+const SUPABASE_URL="https://xkyjsrsijebtvdwlvval.supabase.co";
+const SUPABASE_KEY="sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const loginTab=document.getElementById("loginTab"),registerTab=document.getElementById("registerTab"),registerFields=document.getElementById("registerFields"),submitBtn=document.getElementById("submitBtn"),statusText=document.getElementById("status"),authPanel=document.getElementById("authPanel"),resetPanel=document.getElementById("resetPanel"),loggedIn=document.getElementById("loggedIn");
+let mode="login",recoveryMode=false,verifiedRegisterRoblox=null,verifiedEditRoblox=null;
+function normalizeRobloxUsername(username){return username.trim().replace(/^@+/,"").trim()}
+async function findRobloxUser(username){const clean=normalizeRobloxUsername(username);if(!/^[A-Za-z0-9_]{3,20}$/.test(clean))throw new Error("Ник должен содержать 3–20 символов: английские буквы, цифры и _.");const {data,error}=await supabaseClient.functions.invoke("roblox-lookup",{body:{username:clean}});if(error){let detail=error.message||"Не удалось выполнить поиск Roblox.";try{const response=error.context;if(response&&typeof response.json==="function"){const body=await response.json();if(body&&body.error)detail=body.error}}catch(_){}throw new Error(detail+" Проверь, что Edge Function roblox-lookup опубликована в Supabase.")}if(!data||!data.id||!data.name)throw new Error((data&&data.error)||"Roblox не вернул данные пользователя.");return{id:data.id,name:data.name,displayName:data.displayName||data.name,avatar:data.avatarUrl||""}}
+async function lookupRoblox(inputId,buttonId,statusId,resultId,avatarId,nameId,displayId,target){const input=document.getElementById(inputId),button=document.getElementById(buttonId),status=document.getElementById(statusId),resultBox=document.getElementById(resultId),username=normalizeRobloxUsername(input.value);button.disabled=true;status.textContent="Ищу аккаунт в Roblox...";resultBox.style.display="none";if(target==="register")verifiedRegisterRoblox=null;else verifiedEditRoblox=null;try{const user=await findRobloxUser(username);if(normalizeRobloxUsername(input.value)!==username)throw new Error("Ник изменился. Проверь его ещё раз.");if(target==="register")verifiedRegisterRoblox=user;else verifiedEditRoblox=user;document.getElementById(nameId).textContent=user.name;document.getElementById(displayId).textContent="Имя: "+user.displayName+" · Аккаунт найден";const avatar=document.getElementById(avatarId);if(user.avatar){avatar.src=user.avatar;avatar.style.display="block"}else avatar.style.display="none";resultBox.style.display="flex";status.textContent="✓ Аккаунт найден в Roblox!";return user}catch(error){status.textContent=error.message;return null}finally{button.disabled=false}}
+function setMode(newMode){mode=newMode;loginTab.classList.toggle("active",mode==="login");registerTab.classList.toggle("active",mode==="register");registerFields.style.display=mode==="register"?"block":"none";submitBtn.textContent=mode==="register"?"СОЗДАТЬ АККАУНТ":"ВОЙТИ";document.getElementById("forgotPassword").style.display=mode==="login"?"block":"none";statusText.textContent=""}
+function showResetPassword(){recoveryMode=true;authPanel.style.display="none";loggedIn.style.display="none";resetPanel.style.display="block";document.getElementById("resetStatus").textContent=""}
+function renderProfileAvatar(url){const img=document.getElementById("profileAvatar"),placeholder=document.getElementById("avatarPlaceholder"),remove=document.getElementById("removeAvatarBtn");if(url){img.src=url;img.style.display="block";placeholder.style.display="none";remove.style.display="block"}else{img.removeAttribute("src");img.style.display="none";placeholder.style.display="grid";remove.style.display="none"}}
+async function loadSellerNickname(){
+const input=document.getElementById("sellerNickname"),status=document.getElementById("sellerNicknameStatus");
+status.textContent="Загружаю ник...";
+const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+if(userError||!user){status.textContent="Не удалось определить аккаунт.";return}
+const {data,error}=await supabaseClient.from("seller_profiles").select("seller_nickname").eq("user_id",user.id).maybeSingle();
+if(error){status.textContent="Ошибка загрузки ника: "+error.message;return}
+let nickname=data?.seller_nickname||user.user_metadata?.seller_nickname||"";
+if(!data&&nickname){
+const {error:insertError}=await supabaseClient.from("seller_profiles").insert({user_id:user.id,seller_nickname:nickname});
+if(insertError){
+if(insertError.code==="23505"){
+input.value="";
+status.textContent="Этот ник уже занят другим пользователем. Выбери другой.";
+return;
+}
+status.textContent="Ошибка сохранения ника: "+insertError.message;
+return;
+}
+}
+input.value=nickname;
+status.textContent=nickname?"✓ Твой ник загружен.":"Придумай свой ник.";
+}
+async function saveSellerNickname(){const input=document.getElementById("sellerNickname"),status=document.getElementById("sellerNicknameStatus"),button=document.getElementById("saveSellerNicknameBtn"),nickname=input.value.trim();if(!/^@[A-Za-z0-9_]{3,8}$/.test(nickname)){status.textContent="Ник должен начинаться с @ и содержать 3–8 символов после него.";return}button.disabled=true;status.textContent="Сохраняю...";try{const {data:{user},error:userError}=await supabaseClient.auth.getUser();if(userError||!user)throw new Error("Сначала войди в аккаунт.");const {data:existing,error:selectError}=await supabaseClient.from("seller_profiles").select("user_id").eq("user_id",user.id).maybeSingle();if(selectError)throw selectError;let result;if(existing){result=await supabaseClient.from("seller_profiles").update({seller_nickname:nickname}).eq("user_id",user.id)}else{result=await supabaseClient.from("seller_profiles").insert({user_id:user.id,seller_nickname:nickname})}if(result.error){if(result.error.code==="23505")throw new Error("Этот ник уже занят. Придумай другой.");throw result.error}const {data:{user:profileUser}}=await supabaseClient.auth.getUser();
+const {error:profileSyncError}=await supabaseClient.from("seller_profiles").upsert({user_id:profileUser.id,seller_nickname:nickname},{onConflict:"user_id"});
+if(profileSyncError)throw profileSyncError;
+await supabaseClient.auth.updateUser({data:{seller_nickname:nickname}});
+status.textContent="✓ Ник продавца успешно сохранён!"}catch(error){status.textContent=error.message||"Не удалось сохранить ник."}finally{button.disabled=false}}
+function showAccount(user){authPanel.style.display="none";resetPanel.style.display="none";loggedIn.style.display="block";const nick=user.user_metadata?.roblox_username||"";document.getElementById("accountInfo").textContent="Email: "+user.email+"\nНик Roblox: "+(nick||"Не указан");document.getElementById("editRobloxUsername").value=nick;document.getElementById("usernameStatus").textContent="";document.getElementById("avatarStatus").textContent="";renderProfileAvatar(user.user_metadata?.avatar_url||"");verifiedEditRoblox=null;loadSellerNickname()}
+loginTab.onclick=()=>setMode("login");registerTab.onclick=()=>setMode("register");
+document.getElementById("lookupRobloxBtn").onclick=()=>lookupRoblox("robloxUsername","lookupRobloxBtn","registerRobloxStatus","registerRobloxResult","registerRobloxAvatar","registerRobloxName","registerRobloxDisplay","register");
+document.getElementById("editLookupRobloxBtn").onclick=()=>lookupRoblox("editRobloxUsername","editLookupRobloxBtn","editRobloxStatus","editRobloxResult","editRobloxAvatar","editRobloxName","editRobloxDisplay","edit");
+document.getElementById("robloxUsername").addEventListener("input",()=>{verifiedRegisterRoblox=null;document.getElementById("registerRobloxResult").style.display="none";document.getElementById("registerRobloxStatus").textContent=""});
+document.getElementById("editRobloxUsername").addEventListener("input",()=>{verifiedEditRoblox=null;document.getElementById("editRobloxResult").style.display="none";document.getElementById("editRobloxStatus").textContent=""});
+document.getElementById("saveSellerNicknameBtn").onclick=saveSellerNickname;
+document.getElementById("forgotPassword").onclick=async()=>{const email=document.getElementById("email").value.trim();if(!email){statusText.textContent="Сначала введи свой Email.";return}const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});statusText.textContent=error?error.message:"Письмо отправлено! Открой его и нажми ссылку восстановления."};
+submitBtn.onclick=async()=>{
+const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;
+statusText.textContent="";
+if(!email||!password){statusText.textContent="Заполни Email и пароль.";return}
+submitBtn.disabled=true;
+try{
+if(mode==="register"){
+const repeatPassword=document.getElementById("repeatPassword").value;
+const robloxUsername=normalizeRobloxUsername(document.getElementById("robloxUsername").value);
+const sellerNickname=document.getElementById("registerSellerNickname").value.trim();
+if(password.length<6)throw new Error("Пароль должен содержать минимум 6 символов.");
+if(password!==repeatPassword)throw new Error("Пароли не совпадают.");
+if(robloxUsername.length<3)throw new Error("Введи ник Roblox.");
+if(!/^@[A-Za-z0-9_]{3,8}$/.test(sellerNickname))throw new Error("Ник должен начинаться с @ и содержать 3–8 символов после него.");
+const {data:usedNick,error:nickCheckError}=await supabaseClient.from("seller_profiles").select("user_id").ilike("seller_nickname",sellerNickname.replace(/[\\%_]/g,"\\$&")).limit(1);
+if(nickCheckError)throw nickCheckError;
+if(usedNick?.length)throw new Error("Этот ник уже занят. Регистр букв не имеет значения.");
+if(sellerNickname.toLowerCase()==="@rbshop")throw new Error("Системный ник @RBSHOP зарезервирован.");
+if(!verifiedRegisterRoblox||verifiedRegisterRoblox.name.toLowerCase()!==robloxUsername.toLowerCase()){
+const found=await lookupRoblox("robloxUsername","lookupRobloxBtn","registerRobloxStatus","registerRobloxResult","registerRobloxAvatar","registerRobloxName","registerRobloxDisplay","register");
+if(!found)throw new Error("Сначала найди действующий аккаунт Roblox.");
+}
+const {data,error}=await supabaseClient.auth.signUp({
+email,password,
+options:{data:{
+roblox_username:verifiedRegisterRoblox.name,
+roblox_user_id:verifiedRegisterRoblox.id,
+roblox_display_name:verifiedRegisterRoblox.displayName,
+seller_nickname:sellerNickname
+},emailRedirectTo:window.location.origin+window.location.pathname}
+});
+if(error)throw error;
+statusText.textContent=data.session?"Аккаунт создан! Добро пожаловать!":"Регистрация почти завершена! Проверь почту и подтверди Email.";
+if(data.session)showAccount(data.session.user);
+}else{
+const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+if(error)throw error;
+showAccount(data.user);
+}
+}catch(error){statusText.textContent=error.message;}finally{submitBtn.disabled=false;}
+};
+document.getElementById("savePasswordBtn").onclick=async()=>{const newPassword=document.getElementById("newPassword").value,confirmPassword=document.getElementById("confirmNewPassword").value,resetStatus=document.getElementById("resetStatus"),saveBtn=document.getElementById("savePasswordBtn");resetStatus.textContent="";if(newPassword.length<6){resetStatus.textContent="Пароль должен содержать минимум 6 символов.";return}if(newPassword!==confirmPassword){resetStatus.textContent="Пароли не совпадают.";return}saveBtn.disabled=true;const {data,error}=await supabaseClient.auth.updateUser({password:newPassword});saveBtn.disabled=false;if(error){resetStatus.textContent=error.message;return}recoveryMode=false;resetPanel.style.display="none";showAccount(data.user);document.getElementById("accountInfo").textContent+="\nПароль успешно изменён!"};
+document.getElementById("saveUsernameBtn").onclick=async()=>{const input=document.getElementById("editRobloxUsername"),status=document.getElementById("usernameStatus"),button=document.getElementById("saveUsernameBtn"),username=normalizeRobloxUsername(input.value);input.value=username;if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){status.textContent="Ник должен содержать 3–20 символов: английские буквы, цифры и _";return}if(!verifiedEditRoblox||verifiedEditRoblox.name.toLowerCase()!==username.toLowerCase()){const found=await lookupRoblox("editRobloxUsername","editLookupRobloxBtn","editRobloxStatus","editRobloxResult","editRobloxAvatar","editRobloxName","editRobloxDisplay","edit");if(!found)return}button.disabled=true;status.textContent="Сохраняю...";const {data,error}=await supabaseClient.auth.updateUser({data:{roblox_username:verifiedEditRoblox.name,roblox_user_id:verifiedEditRoblox.id,roblox_display_name:verifiedEditRoblox.displayName}});button.disabled=false;if(error){status.textContent="Ошибка: "+error.message;return}const {error:profileRobloxSyncError}=await supabaseClient.from("seller_profiles").update({roblox_username:verifiedEditRoblox.name}).eq("user_id",data.user.id);if(profileRobloxSyncError){status.textContent="Ник Roblox сохранён, но профиль не обновился: "+profileRobloxSyncError.message;return}showAccount(data.user);status.textContent="Ник Roblox успешно сохранён!"};
+const avatarFile=document.getElementById("avatarFile"),chooseAvatarBtn=document.getElementById("chooseAvatarBtn"),removeAvatarBtn=document.getElementById("removeAvatarBtn"),avatarStatus=document.getElementById("avatarStatus");
+chooseAvatarBtn.onclick=()=>avatarFile.click();
+avatarFile.onchange=async()=>{const file=avatarFile.files?.[0];if(!file)return;avatarStatus.textContent="";if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){avatarStatus.textContent="Выбери изображение PNG, JPG, WEBP или GIF.";avatarFile.value="";return}if(file.size>5*1024*1024){avatarStatus.textContent="Файл слишком большой. Максимум 5 МБ.";avatarFile.value="";return}chooseAvatarBtn.disabled=true;removeAvatarBtn.disabled=true;avatarStatus.textContent="Загружаю аватар...";try{const {data:{user},error:userError}=await supabaseClient.auth.getUser();if(userError||!user)throw new Error("Сначала войди в аккаунт.");const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"})[file.type];const path=user.id+"/avatar."+ext;const {error:uploadError}=await supabaseClient.storage.from("profile-avatars").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});if(uploadError)throw uploadError;const {data:publicData}=supabaseClient.storage.from("profile-avatars").getPublicUrl(path);const avatarUrl=publicData.publicUrl+"?v="+Date.now();const {data:updateData,error:updateError}=await supabaseClient.auth.updateUser({data:{avatar_url:avatarUrl}});if(updateError)throw updateError;renderProfileAvatar(avatarUrl);
+const {data:{user:avatarUser},error:avatarUserError}=await supabaseClient.auth.getUser();
+if(avatarUserError||!avatarUser)throw new Error("Не удалось получить аккаунт.");
+const {data:avatarProfile,error:avatarProfileError}=await supabaseClient.from("seller_profiles").select("seller_nickname").eq("user_id",avatarUser.id).maybeSingle();
+if(avatarProfileError)throw avatarProfileError;
+const sellerNickname=(avatarProfile?.seller_nickname||avatarUser.user_metadata?.seller_nickname||document.getElementById("sellerNickname")?.value||"").trim();
+if(!sellerNickname)throw new Error("Сначала сохрани ник продавца в профиле, затем загрузи аватар.");
+const {error:avatarSyncError}=await supabaseClient.from("seller_profiles").upsert({user_id:avatarUser.id,seller_nickname:sellerNickname,avatar_url:avatarUrl},{onConflict:"user_id"});
+if(avatarSyncError)throw avatarSyncError;
+avatarStatus.textContent="Аватар успешно обновлён!"}catch(error){avatarStatus.textContent="Не удалось загрузить: "+(error.message||"ошибка")}finally{chooseAvatarBtn.disabled=false;removeAvatarBtn.disabled=false;avatarFile.value=""}};
+removeAvatarBtn.onclick=async()=>{removeAvatarBtn.disabled=true;chooseAvatarBtn.disabled=true;avatarStatus.textContent="Удаляю аватар...";try{const {data:{user},error:userError}=await supabaseClient.auth.getUser();if(userError||!user)throw new Error("Не удалось получить аккаунт.");const {data:files,error:listError}=await supabaseClient.storage.from("profile-avatars").list(user.id);if(listError)throw listError;const paths=(files||[]).filter(f=>f.name.startsWith("avatar.")).map(f=>user.id+"/"+f.name);if(paths.length){const {error:removeError}=await supabaseClient.storage.from("profile-avatars").remove(paths);if(removeError)throw removeError}const {data,error}=await supabaseClient.auth.updateUser({data:{avatar_url:null}});if(error)throw error;renderProfileAvatar("");
+const {data:{user:avatarUser}}=await supabaseClient.auth.getUser();
+const {error:avatarSyncError}=await supabaseClient.from("seller_profiles").update({avatar_url:null}).eq("user_id",avatarUser.id);
+if(avatarSyncError)throw avatarSyncError;
+avatarStatus.textContent="Аватар удалён."}catch(error){avatarStatus.textContent="Не удалось удалить: "+(error.message||"ошибка")}finally{removeAvatarBtn.disabled=false;chooseAvatarBtn.disabled=false}};
+document.getElementById("logoutBtn").onclick=async()=>{const {error}=await supabaseClient.auth.signOut();if(error){statusText.textContent=error.message;return}window.location.reload()};
+supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){showResetPassword();return}if(recoveryMode)return;if(session?.user&&event==="SIGNED_IN")showAccount(session.user)});
+supabaseClient.auth.getSession().then(({data,error})=>{if(error){statusText.textContent=error.message;return}const isRecoveryLink=window.location.hash.includes("type=recovery");if(isRecoveryLink)showResetPassword();else if(data.session?.user)showAccount(data.session.user)});
+</script></body></html>

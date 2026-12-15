@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0712"><title>Профиль — RBSHOP</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#29113e,#0b0712 58%);color:#fff;font-family:Arial,sans-serif;min-height:100vh}.wrap{width:min(920px,calc(100% - 28px));margin:28px auto 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.brand{font-size:25px;font-weight:900;color:#c084fc}.brand span{color:#fff}.back,.edit,.share{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:#fff;border:1px solid #75449a;background:#21152f;border-radius:12px;padding:11px 15px;font-weight:700;cursor:pointer}.hero{position:relative;overflow:hidden;padding:30px;border:1px solid #70449a;border-radius:26px;background:linear-gradient(145deg,#28133c,#151020 72%);box-shadow:0 20px 60px #0008,0 0 35px #9333ea22}.hero:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#7c3aed,#d8b4fe,#7c3aed)}.user{display:flex;align-items:center;gap:22px;flex-wrap:nowrap;min-width:0}.user>div{min-width:0;flex:1}.name{max-width:100%;line-height:1.2;overflow-wrap:anywhere}.avatar{width:112px;height:112px;border-radius:50%;object-fit:cover;border:3px solid #c084fc;box-shadow:0 0 30px #9333ea77;background:#28133c}.name{font-size:clamp(24px,5vw,36px);font-weight:900;overflow-wrap:anywhere}.sub{color:#bda9ca;margin-top:8px}.badges{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border-radius:12px;background:#ffffff08;border:1px solid currentColor;font-size:13px;font-weight:700}.badge svg{width:25px;height:25px;flex:0 0 25px;stroke-width:2.8;filter:drop-shadow(0 0 5px currentColor)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.edit{background:linear-gradient(120deg,#9333ea,#6d28d9);border-color:#c084fc}.share{background:#21152f}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}.panel{padding:22px;border-radius:20px;border:1px solid #49305e;background:#171020}.panel h2{margin:0 0 14px;font-size:19px}.muted{color:#bda9ca;line-height:1.65}.rating{font-size:26px;color:#fbbf24}.notice{padding:14px;border-radius:13px;background:#24152f;border:1px solid #68418a;color:#d8b4fe;line-height:1.55}.error{color:#fca5a5}.hidden{display:none}@media(max-width:600px){.hero{padding:22px}.user{gap:14px;flex-wrap:nowrap;align-items:center}.avatar{width:76px;height:76px;flex:0 0 76px}.name{font-size:clamp(21px,6vw,30px)}.grid{grid-template-columns:1fr}.top{align-items:flex-start}.brand{font-size:21px}}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><main class="wrap"><div class="top"><div class="brand">RB<span>SHOP</span></div><a class="back" href="index.html">← На главную</a></div>
+<section class="hero"><div class="user"><img id="avatar" class="avatar" alt="Аватар" src=""><div><div id="nickname" class="name">Загружаю профиль…</div><div id="roblox" class="sub"></div><div id="joined" class="sub"></div></div></div><div id="badges" class="badges"></div><div class="actions"><a id="edit" class="edit hidden" href="account.html">✎ Редактировать аккаунт</a><button id="share" class="share" type="button">↗ Поделиться профилем</button></div></section>
+<div class="grid"><section class="panel"><h2>⭐ Репутация продавца</h2><div id="rating" class="rating">—</div><p class="muted" id="ratingText">Отзывы о продавце появятся после запуска продаж RBSHOP.</p></section><section class="panel"><h2>🛡️ Информация</h2><p class="muted" id="info">Публичный профиль участника RBSHOP.</p></section></div><p id="status" class="muted" style="margin:16px 4px"></p></main>
+<script>
+const SUPABASE_URL="https://xkyjsrsijebtvdwvlval.supabase.co",SUPABASE_KEY="sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const badgeMap={
+moderator:{name:"Модератор",color:"#c084fc",svg:'<path d="M12 3 14.2 5.2 17.3 4.8 18 7.8 20.7 9.4 19.5 12.2 20.7 15 18 16.6 17.3 19.6 14.2 19.2 12 21.4 9.8 19.2 6.7 19.6 6 16.6 3.3 15 4.5 12.2 3.3 9.4 6 7.8 6.7 4.8 9.8 5.2Z"/><path d="M8.5 15.5c.5-2 2-3 3.5-3s3 1 3.5 3M12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>'},
+verified:{name:"Верифицирован",color:"#60a5fa",svg:'<path d="m12 2 2.2 2 3-.2.8 2.9 2.6 1.5-.9 2.9.9 2.9-2.6 1.5-.8 2.9-3-.2-2.2 2-2.2-2-3 .2-.8-2.9-2.6-1.5.9-2.9-.9-2.9 2.6-1.5.8-2.9 3 .2Z"/><path d="m8 12 2.5 2.5L16.5 8.5"/>'},
+vip:{name:"VIP",color:"#fbbf24",svg:'<path d="m12 2 2.8 6.2 6.7.7-5 4.5 1.4 6.6L12 16.6l-5.9 3.4 1.4-6.6-5-4.5 6.7-.7Z"/>'},
+developer:{name:"Разработчик",color:"#c084fc",svg:'<path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5M14 4l-4 16"/>'},
+youtube:{name:"YouTube",color:"#fb4545",svg:'<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3Z"/>'},
+tiktok:{name:"TikTok",color:"#67e8f9",svg:'<path d="M14 3v12.2a4 4 0 1 1-3-3.9M14 3c.5 3 2.3 4.8 5 5.2"/>'},
+seller:{name:"Продавец",color:"#4ade80",svg:'<path d="M3 9 5 4h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6"/><path d="m8 4 1 5m7-5-1 5"/>'},
+friend:{name:"Друг проекта",color:"#60a5fa",svg:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v2"/>'},
+beta:{name:"Бета-тестер",color:"#22d3ee",svg:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/><path d="M10 17h.01M14 18h.01"/>'}};
+function badgeSvg(b){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+b.svg+'</svg>';};
+let id=new URLSearchParams(location.search).get("id");
+const status=document.getElementById("status");
+const fallbackAvatar="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="100%" height="100%" rx="60" fill="#39204f"/><text x="50%" y="58%" text-anchor="middle" font-size="52" fill="#d8b4fe">👤</text></svg>');
+document.getElementById("avatar").src=fallbackAvatar;
+async function load(){
+ try{
+  if(!id){const {data:{session}}=await db.auth.getSession();id=session?.user?.id||null;}
+  if(!id){document.getElementById("nickname").textContent="Профиль не выбран";status.textContent="Открой профиль через кнопку аккаунта на главной странице.";return;}
+  let result=await db.from("seller_profiles").select("user_id,seller_nickname,avatar_url,roblox_username,created_at").eq("user_id",id).maybeSingle();
+  // Если в таблице пока нет дополнительных колонок, повторяем запрос только с обязательными полями.
+  if(result.error && /column .* does not exist|schema cache/i.test(result.error.message)){
+    result=await db.from("seller_profiles").select("user_id,seller_nickname").eq("user_id",id).maybeSingle();
+  }
+  const p=result.data;
+  if(result.error){status.textContent="Не удалось загрузить профиль: "+result.error.message;document.getElementById("nickname").textContent="Ошибка загрузки";return;}
+  if(!p){status.textContent="Профиль не найден. Возможно, пользователь ещё не создал ник RBSHOP.";document.getElementById("nickname").textContent="Профиль не найден";return;}
+  document.title=(p.seller_nickname||"Профиль")+" — RBSHOP";
+  document.getElementById("nickname").textContent=p.seller_nickname||"Участник RBSHOP";
+  document.getElementById("roblox").textContent=p.roblox_username?"Roblox: "+p.roblox_username:"";
+  document.getElementById("joined").textContent=p.created_at?"Участник с "+new Date(p.created_at).toLocaleDateString("ru-RU"):"Участник RBSHOP";
+  document.getElementById("avatar").src=p.avatar_url||fallbackAvatar;
+  await loadBadges();
+  const {data:{user}}=await db.auth.getUser();
+  if(user?.id===id)document.getElementById("edit").classList.remove("hidden");
+ }catch(e){console.error(e);status.textContent="Ошибка загрузки профиля: "+(e.message||e);document.getElementById("nickname").textContent="Ошибка загрузки";}
+}
+async function loadBadges(){
+ const [a,r,v]=await Promise.all([
+  db.from("user_badge_awards").select("badge_type").eq("user_id",id),
+  db.from("user_roles").select("role").eq("user_id",id),
+  db.from("user_badges").select("is_verified").eq("user_id",id).maybeSingle()
+ ]);
+ const types=new Set((a.data||[]).map(x=>x.badge_type));
+ if((r.data||[]).some(x=>x.role==="moderator"))types.add("moderator");
+ if(v.data?.is_verified)types.add("verified");
+ const box=document.getElementById("badges");box.replaceChildren();
+ [...types].forEach(t=>{const b=badgeMap[t];if(!b)return;const el=document.createElement("span");el.className="badge";el.style.color=b.color;el.innerHTML=badgeSvg(b)+"<span>"+b.name+"</span>";box.appendChild(el)});
+ if(a.error||r.error||v.error)status.textContent="Профиль загружен, но значки не удалось получить. Проверь права доступа к таблицам значков.";
+}
+if(id){for(const table of ["user_badge_awards","user_roles","user_badges"]){db.channel("profile-"+table+"-"+id).on("postgres_changes",{event:"*",schema:"public",table,filter:"user_id=eq."+id},loadBadges).subscribe();}}
+document.getElementById("share").onclick=async()=>{const url=location.href;try{if(navigator.share)await navigator.share({title:"Профиль RBSHOP",url});else{await navigator.clipboard.writeText(url);status.textContent="Ссылка скопирована!"}}catch(e){if(e.name!=="AbortError")status.textContent="Не удалось поделиться ссылкой."}};
+load();
+</script></body></html>

@@ -51,7 +51,16 @@ try {
         rarity: category || "Unknown",
         description: "",
         image_url: imageUrl || null,
-        source_url: href
+        source_url: href,
+        _debug: {
+          cardText: text.slice(0, 500),
+          cardClass: card.className || "",
+          anchorClass: a.className || "",
+          labels: [...card.querySelectorAll("*")].filter(el => {
+            const t = (el.innerText || "").trim();
+            return t && t.length < 40 && /exclusive|celestial|ultimate/i.test(t);
+          }).slice(0, 8).map(el => ({ tag: el.tagName, text: (el.innerText || "").trim(), cls: el.className || "" }))
+        }
       });
     }
     return result;

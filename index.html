@@ -1327,6 +1327,7 @@ document.getElementById("submitOrder").onclick = async () => {
       .from("orders")
       .insert([{
         roblox_username: username,
+        user_id: currentUser?.id || null,
         items: orderItems
       }])
       .select("id")

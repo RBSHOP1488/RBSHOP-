@@ -26,13 +26,14 @@ const searchPanel=document.getElementById('searchPanel'),teamIntro=document.getE
 const sellersTab=document.getElementById('sellersTab'),teamTab=document.getElementById('teamTab');
 const fallback='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g"><stop stop-color="#9333ea"/><stop offset="1" stop-color="#21152f"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#g)"/><text x="50" y="62" font-family="Arial" font-size="30" font-weight="900" fill="white" text-anchor="middle">RB</text></svg>');
 const badgeInfo={
+creator:{label:'Создатель',color:'#d946ef',svg:'<path d="m12 2 2.4 6.8 7.1.2-5.6 4.2 2.1 6.8-6-4-6 4 2.1-6.8L2.5 9l7.1-.2Z"/>'},
 moderator:{label:'Модератор',color:'#60a5fa',svg:'<path d="M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11ZM3.5 19c.4-3 2.5-4.8 5.5-4.8 1.3 0 2.4.3 3.3 1"/><path d="m18 11 .8 1.2 1.5.1.1 1.5 1.1.9-.7 1.3.3 1.5-1.4.6-.5 1.4-1.5-.2-1.1 1-1.1-1-1.5.2-.5-1.4-1.4-.6.3-1.5-.7-1.3 1.1-.9.1-1.5 1.5-.1Z"/><circle cx="17.5" cy="16" r="1.6"/>'},
 verified:{label:'Верифицирован',color:'#60a5fa',svg:'<circle cx="12" cy="12" r="10" fill="#3b82f6" stroke="none"/><path d="m7.2 12.2 3.1 3.1 6.7-7" stroke="#fff" stroke-width="2.7"/>'},
 vip:{label:'VIP',color:'#facc15',svg:'<path d="m12 2 2.8 6.2 6.7.7-5 4.5 1.4 6.6L12 16.6l-5.9 3.4 1.4-6.6-5-4.5 6.7-.7Z"/>'},
 developer:{label:'Разработчик',color:'#c084fc',svg:'<rect x="2.5" y="3.5" width="19" height="14" rx="2"/><path d="m9 8-3 2.5L9 13m6-5 3 2.5-3 2.5M10.5 15.5h3M8 21h8m-4-3.5V21"/>'},
 youtube:{label:'YouTube',color:'#fb4545',svg:'<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3Z"/>'},
 tiktok:{label:'TikTok',color:'#ffffff',svg:'<path d="M14 3v12.2a4 4 0 1 1-3-3.9M14 3c.5 3 2.3 4.8 5 5.2"/>'},
-seller:{label:'Продавец',color:'#4ade80',svg:'<path d="M3 9 5 4h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6"/><path d="m8 4 1 5m7-5-1 5"/>'},
+seller:{label:'Продавец',color:'#4ade80',svg:'<path d="M13.5 2 5 13h6l-.5 9L19 10h-6l.5-8Z"/>'},
 friend:{label:'Друг проекта',color:'#60a5fa',svg:'<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20v-2a5.5 5.5 0 0 1 11 0v2M14 15.5a4.5 4.5 0 0 1 7.5 3.3V20"/>'},
 beta:{label:'Бета-тестер',color:'#22d3ee',svg:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/><path d="M10 17h.01M14 18h.01"/>'}
 };
@@ -41,22 +42,42 @@ const badgeOrder=['verified','moderator','vip','developer','youtube','tiktok','s
 let sellers=[OWNER_FALLBACK],awards=[],roles=[],verifiedUsers=new Set([OWNER_ID]),ownerProfile=OWNER_FALLBACK,activeTab='sellers';
 function makeCard(p,teamBadges=[],isOwner=false){
  const a=document.createElement('a');a.className='card'+(isOwner?' owner-card':'');a.href='profile.html?id='+encodeURIComponent(p.user_id);
- const img=document.createElement('img');img.className='avatar';img.alt='Аватар '+(p.seller_nickname||'участника');img.src=p.avatar_url||fallback;img.onerror=()=>{img.src=fallback};
+ const img=document.createElement('img');img.className='avatar';img.alt='Аватар '+(p.seller_nickname||'участника');
+ const savedAvatar=p.avatar_url||'';
+ img.src=savedAvatar||(isOwner?OWNER_FALLBACK.avatar_url:fallback);
+ img.onerror=()=>{
+  if(isOwner && img.dataset.triedOwnerFallback!=='1' && img.src!==OWNER_FALLBACK.avatar_url){
+   img.dataset.triedOwnerFallback='1';img.src=OWNER_FALLBACK.avatar_url;return;
+  }
+  img.src=fallback;
+ };
  const info=document.createElement('div');info.className='info';const name=document.createElement('div');name.className='name';name.textContent=p.seller_nickname||'Участник RBSHOP';
  if(isOwner){const check=document.createElement('span');check.className='verified-check';check.textContent='✓';check.title='Подтверждённый создатель RBSHOP';name.append(check)}
  const desc=document.createElement('div');desc.className='roblox';desc.textContent=isOwner?'Создатель проекта RBSHOP':(p.description||'Участник RBSHOP');
  info.append(name,desc);
- if(isOwner){const badges=document.createElement('div');badges.className='team-badges';const b=document.createElement('span');b.className='team-badge badge-creator';b.style.color='#d946ef';b.innerHTML='<span style="font-size:19px">✦</span><span>Создатель</span>';badges.append(b);const verified=document.createElement('span');verified.className='team-badge';verified.style.color=badgeInfo.verified.color;verified.innerHTML=badgeSvg(badgeInfo.verified)+'<span>Верифицирован</span>';badges.append(verified);info.append(badges)}
- else if(teamBadges.length){const badges=document.createElement('div');badges.className='team-badges';teamBadges.forEach(type=>{const data=badgeInfo[type];if(!data)return;const b=document.createElement('span');b.className='team-badge badge-'+type;b.style.color=data.color;b.innerHTML=badgeSvg(data)+'<span>'+data.label+'</span>';badges.append(b)});info.append(badges)}
- else{const badge=document.createElement('span');badge.className='badge';badge.textContent='✦ ПРОФИЛЬ RBSHOP';info.append(badge)}
+ const visibleBadges=[...new Set([...(isOwner?['creator']:[]),...teamBadges])].filter(type=>type!=='verified'&&badgeInfo[type]);
+ if(visibleBadges.length){
+  const badges=document.createElement('div');badges.className='team-badges';
+  visibleBadges.forEach(type=>{const data=badgeInfo[type];const b=document.createElement('span');b.className='team-badge badge-'+type;b.style.color=data.color;b.innerHTML=badgeSvg(data)+'<span>'+data.label+'</span>';badges.append(b)});
+  info.append(badges);
+ }else{
+  const badge=document.createElement('span');badge.className='badge';badge.textContent='✦ ПРОФИЛЬ RBSHOP';info.append(badge);
+ }
  const arrow=document.createElement('span');arrow.className='arrow';arrow.textContent='›';a.append(img,info,arrow);return a;
 }
 function getTeam(){
  const map=new Map();
- for(const p of sellers){const types=new Set();for(const x of awards)if(x.user_id===p.user_id&&badgeInfo[x.badge_type])types.add(x.badge_type);for(const x of roles)if(x.user_id===p.user_id&&x.role==='moderator')types.add('moderator');if(verifiedUsers.has(p.user_id))types.add('verified');if(types.size)map.set(p.user_id,{profile:p,badges:[...types].sort((a,b)=>badgeOrder.indexOf(a)-badgeOrder.indexOf(b))});}
+ for(const p of sellers){
+  const types=new Set();
+  for(const x of awards)if(x.user_id===p.user_id&&badgeInfo[x.badge_type]&&x.badge_type!=='verified')types.add(x.badge_type);
+  for(const x of roles)if(x.user_id===p.user_id&&x.role==='moderator')types.add('moderator');
+  if(p.user_id===OWNER_ID)types.add('creator');
+  if(types.size)map.set(p.user_id,{profile:p,badges:[...types].sort((a,b)=>badgeOrder.indexOf(a)-badgeOrder.indexOf(b))});
+ }
  const owner=sellers.find(p=>p.user_id===OWNER_ID)||ownerProfile||OWNER_FALLBACK;
+ const ownerData=map.get(OWNER_ID)||{profile:owner,badges:['creator']};
  const rest=[...map.entries()].filter(([id])=>id!==OWNER_ID).map(([,v])=>v).sort((a,b)=>(a.profile.seller_nickname||'').localeCompare(b.profile.seller_nickname||'', 'ru'));
- return [{profile:owner,badges:[],owner:true},...rest];
+ return [{profile:owner,badges:ownerData.badges,owner:true},...rest];
 }
 function render(){
  results.replaceChildren();
@@ -96,12 +117,13 @@ async function load(){
   const [ownerResult,sellersResult,awardsResult,rolesResult,verifiedResult]=await Promise.all([
    safeQuery('Профиль создателя',db.from('seller_profiles').select('user_id,seller_nickname,avatar_url,description').eq('user_id',OWNER_ID).maybeSingle()),
    safeQuery('Список продавцов',db.from('seller_profiles').select('user_id,seller_nickname,avatar_url,description').order('seller_nickname',{ascending:true}).limit(500)),
-   safeQuery('Значки команды',db.from('user_badge_awards').select('user_id,badge_type').in('badge_type',['friend','beta']).limit(1000)),
+   safeQuery('Значки команды',db.from('user_badge_awards').select('user_id,badge_type').limit(1000)),
    safeQuery('Роли команды',db.from('user_roles').select('user_id,role').limit(1000)),
    safeQuery('Верификация профилей',db.from('user_badges').select('user_id,is_verified').eq('is_verified',true).limit(1000))
   ]);
-  ownerProfile=ownerResult.data||OWNER_FALLBACK;
-  sellers=sellersResult.data||[];
+  ownerProfile={...OWNER_FALLBACK,...(ownerResult.data||{})};
+  if(!ownerProfile.avatar_url)ownerProfile.avatar_url=OWNER_FALLBACK.avatar_url;
+  sellers=(sellersResult.data||[]).map(p=>p.user_id===OWNER_ID?{...OWNER_FALLBACK,...p,avatar_url:p.avatar_url||OWNER_FALLBACK.avatar_url}:p);
   if(!sellers.some(p=>p.user_id===OWNER_ID))sellers.unshift(ownerProfile);
   if(!sellers.length)sellers=[OWNER_FALLBACK];
   awards=awardsResult.data||[];

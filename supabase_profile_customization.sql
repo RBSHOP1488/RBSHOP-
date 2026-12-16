@@ -84,8 +84,8 @@ with check (
   auth.uid() = user_id
   and exists (
     select 1 from public.user_achievements a
-    where a.user_id = user_id
-      and a.achievement_key = achievement_key
+    where a.user_id = user_achievement_showcase.user_id
+      and a.achievement_key = user_achievement_showcase.achievement_key
   )
 );
 

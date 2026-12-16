@@ -22,13 +22,9 @@ where u.id = sp.user_id
   and coalesce(sp.roblox_user_id,'') = ''
   and coalesce(u.raw_user_meta_data->>'roblox_user_id','') ~ '^[0-9]+$';
 
--- Для старых заявок связать заказ с аккаунтом по проверенному Roblox-нику.
-update public.orders o
-set user_id = sp.user_id
-from public.seller_profiles sp
-where o.user_id is null
-  and lower(trim(o.roblox_username)) = lower(trim(sp.roblox_username))
-  and coalesce(sp.roblox_username,'') <> '';
+-- Старые заказы намеренно не связываются по Roblox-нику:
+-- это поле может совпадать у разных пользователей или быть введено произвольно.
+-- Привязка новых заказов ниже выполняется только через auth.uid().
 
 create table if not exists public.user_achievements (
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -175,14 +171,9 @@ security definer
 set search_path = public
 as $$
 begin
+  -- Не доверяем Roblox-нику из формы заказа для определения владельца.
+  -- Аккаунт связывается только с реальной авторизованной сессией.
   new.user_id := auth.uid();
-
-  if new.user_id is null and coalesce(new.roblox_username,'') <> '' then
-    select sp.user_id into new.user_id
-    from public.seller_profiles sp
-    where lower(trim(sp.roblox_username)) = lower(trim(new.roblox_username))
-    limit 1;
-  end if;
 
   return new;
 end;

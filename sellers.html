@@ -16,11 +16,11 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;ba
 <section id="teamIntro" class="team-intro" hidden><strong>Люди, которые помогают RBSHOP развиваться.</strong><br>Здесь автоматически отображаются только создатель проекта, модераторы, бета-тестеры и друзья проекта.</section>
 <section id="results" class="grid" aria-live="polite"></section><div class="foot">RBSHOP — TTD Universe · Неофициальный фан-проект</div></main>
 <script>
-const SUPABASE_URL="https://xkyjsrsijebtvdwvlval.supabase.co";
+const SUPABASE_URL="https://xkyjsrsijebtvdwlvval.supabase.co";
 const SUPABASE_KEY="sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const OWNER_ID="359cd4a3-933f-4535-a088-9f110ed47f1f";
-const OWNER_FALLBACK={user_id:OWNER_ID,seller_nickname:"@RBSHOP",avatar_url:"https://xkyjsrsijebtvdwvlval.supabase.co/storage/v1/object/public/profile-avatars/359cd4a3-933f-4535-a088-9f110ed47f1f/avatar.png?v=1797360423052",description:"Создатель проекта RBSHOP"};
+const OWNER_FALLBACK={user_id:OWNER_ID,seller_nickname:"@RBSHOP",avatar_url:SUPABASE_URL+"/storage/v1/object/public/profile-avatars/359cd4a3-933f-4535-a088-9f110ed47f1f/avatar.png?v=1797360423052",description:"Создатель проекта RBSHOP"};
 const results=document.getElementById('results'),search=document.getElementById('search'),count=document.getElementById('count');
 const searchPanel=document.getElementById('searchPanel'),teamIntro=document.getElementById('teamIntro');
 const sellersTab=document.getElementById('sellersTab'),teamTab=document.getElementById('teamTab');
@@ -52,7 +52,7 @@ function makeCard(p,teamBadges=[],isOwner=false){
   img.src=fallback;
  };
  const info=document.createElement('div');info.className='info';const name=document.createElement('div');name.className='name';name.textContent=p.seller_nickname||'Участник RBSHOP';
- if(isOwner){const check=document.createElement('span');check.className='verified-check';check.textContent='✓';check.title='Подтверждённый создатель RBSHOP';name.append(check)}
+ if(isOwner||verifiedUsers.has(p.user_id)){const check=document.createElement('span');check.className='verified-check';check.textContent='✓';check.title=isOwner?'Подтверждённый создатель RBSHOP':'Подтверждённый профиль RBSHOP';name.append(check)}
  const desc=document.createElement('div');desc.className='roblox';desc.textContent=isOwner?'Создатель проекта RBSHOP':(p.description||'Участник RBSHOP');
  info.append(name,desc);
  const visibleBadges=[...new Set([...(isOwner?['creator']:[]),...teamBadges])].filter(type=>type!=='verified'&&badgeInfo[type]);

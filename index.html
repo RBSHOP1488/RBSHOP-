@@ -575,7 +575,7 @@ footer {
 
 /* ===== RBSHOP PREMIUM UI UPGRADE ===== */
 .menu-container{display:flex;align-items:center;gap:9px}
-.account-link{background:linear-gradient(135deg,#a855f7,#6d28d9);border:1px solid #c084fc;box-shadow:0 5px 18px #8b5cf633;transition:.2s;min-height:43px;min-width:150px;display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap}.account-avatar{width:29px;height:29px;flex:0 0 29px;border-radius:50%;object-fit:cover;border:1px solid #e9d5ff;display:block}.account-name{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.account-badges{display:flex;flex-wrap:nowrap;gap:5px;max-width:none;align-items:center}.mini-badge{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;flex:0 0 25px;padding:2px;border-radius:8px;font-size:11px;font-weight:800;border:1px solid currentColor;background:linear-gradient(145deg,#ffffff12,#00000022);box-shadow:0 0 11px color-mix(in srgb,currentColor 55%,transparent),inset 0 0 7px #ffffff12}.mini-badge svg{width:21px;height:21px;display:block;stroke-width:2.1;filter:drop-shadow(0 0 3px currentColor)}.mini-badge[style*="#60a5fa"]{background:linear-gradient(145deg,#2563eb55,#0c4a6e66)}.mini-badge[style*="#c084fc"]{background:linear-gradient(145deg,#9333ea55,#3b076466)}.mini-badge[style*="#fbbf24"]{background:linear-gradient(145deg,#f59e0b55,#78350f66)}.account-link.has-badges{min-width:180px;max-width:280px;flex-wrap:wrap;justify-content:flex-start;padding:6px 10px}.account-link.has-badges .account-name{max-width:140px}.account-badges{flex:0 0 auto;flex-basis:auto;padding-left:0;max-width:none}.account-link,.account-badges,.mini-badge{transition:all .25s ease}
+.account-link{background:linear-gradient(135deg,#a855f7,#6d28d9);border:1px solid #c084fc;box-shadow:0 5px 18px #8b5cf633;transition:.2s;min-height:43px;min-width:150px;display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap}.account-avatar{width:29px;height:29px;flex:0 0 29px;border-radius:50%;object-fit:cover;border:1px solid #e9d5ff;display:block}.account-name{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.account-badges{display:flex;flex-wrap:nowrap;gap:5px;max-width:none;align-items:center}.mini-badge{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;flex:0 0 25px;padding:2px;border-radius:8px;font-size:11px;font-weight:800;border:1px solid currentColor;background:linear-gradient(145deg,#ffffff12,#00000022);box-shadow:0 0 11px color-mix(in srgb,currentColor 55%,transparent),inset 0 0 7px #ffffff12}.mini-badge svg{width:21px;height:21px;display:block;stroke-width:2.1;filter:drop-shadow(0 0 3px currentColor)}.mini-badge[style*="#60a5fa"]{background:linear-gradient(145deg,#2563eb55,#0c4a6e66)}.mini-badge[style*="#d946ef"]{background:linear-gradient(145deg,#c026ff66,#701a7555);box-shadow:0 0 15px #d946ef99;border-color:#e879f9}.mini-badge[style*="#facc15"]{background:linear-gradient(145deg,#facc1566,#854d0e66);box-shadow:0 0 15px #facc1599;border-color:#fde047}.mini-badge[style*="#60a5fa"]{background:linear-gradient(145deg,#2563eb55,#0c4a6e66)}.account-link.has-badges{min-width:180px;max-width:280px;flex-wrap:wrap;justify-content:flex-start;padding:6px 10px}.account-link.has-badges .account-name{max-width:140px}.account-badges{flex:0 0 auto;flex-basis:auto;padding-left:0;max-width:none}.account-link,.account-badges,.mini-badge{transition:all .25s ease}
 .account-link:hover,.menu-btn:hover{transform:translateY(-2px);filter:brightness(1.15)}
 .menu-btn{width:43px;height:43px;padding:0;display:grid;place-items:center;font-size:27px;line-height:1;background:linear-gradient(145deg,#a855f7,#6d28d9);border:1px solid #c084fc;box-shadow:0 5px 18px #8b5cf633;transition:.2s}
 .dropdown-menu{top:54px;width:230px;padding:9px;background:rgba(23,16,32,.97);backdrop-filter:blur(18px);border:1px solid #a855f7;border-radius:17px;box-shadow:0 18px 50px #0009,0 0 25px #9333ea25;animation:menuIn .18s ease}
@@ -1405,9 +1405,10 @@ let currentUser = null;
 
 const RBSHOP_OWNER_ID = "359cd4a3-933f-4535-a088-9f110ed47f1f";
 const RBSHOP_BADGES = {
-  moderator:{svg:'<path d="M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11ZM3.5 19c.4-3 2.5-4.8 5.5-4.8 1.3 0 2.4.3 3.3 1"/><path d="m18 11 .8 1.2 1.5.1.1 1.5 1.1.9-.7 1.3.3 1.5-1.4.6-.5 1.4-1.5-.2-1.1 1-1.1-1-1.5.2-.5-1.4-1.4-.6.3-1.5-.7-1.3 1.1-.9.1-1.5 1.5-.1Z"/><circle cx="17.5" cy="16" r="1.6"/>',name:"Модератор",color:"#c084fc"},
+  creator:{svg:'<path d="m12 2 2.4 6.8 7.1.2-5.6 4.2 2.1 6.8-6-4-6 4 2.1-6.8L2.5 9l7.1-.2Z"/>',name:"Создатель",color:"#d946ef"},
+  moderator:{svg:'<path d="M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11ZM3.5 19c.4-3 2.5-4.8 5.5-4.8 1.3 0 2.4.3 3.3 1"/><path d="m18 11 .8 1.2 1.5.1.1 1.5 1.1.9-.7 1.3.3 1.5-1.4.6-.5 1.4-1.5-.2-1.1 1-1.1-1-1.5.2-.5-1.4-1.4-.6.3-1.5-.7-1.3 1.1-.9.1-1.5 1.5-.1Z"/><circle cx="17.5" cy="16" r="1.6"/>',name:"Модератор",color:"#60a5fa"},
   verified:{svg:'<circle cx="12" cy="12" r="10" fill="#3b82f6" stroke="none"/><path d="m7.2 12.2 3.1 3.1 6.7-7" stroke="#fff" stroke-width="2.7"/>',name:"Верифицирован",color:"#60a5fa"},
-  vip:{svg:'<path d="m12 2 2.8 6.2 6.7.7-5 4.5 1.4 6.6L12 16.6l-5.9 3.4 1.4-6.6-5-4.5 6.7-.7Z"/>',name:"VIP",color:"#fbbf24"},
+  vip:{svg:'<path d="m12 2 2.8 6.2 6.7.7-5 4.5 1.4 6.6L12 16.6l-5.9 3.4 1.4-6.6-5-4.5 6.7-.7Z"/>',name:"VIP",color:"#facc15"},
   developer:{svg:'<rect x="2.5" y="3.5" width="19" height="14" rx="2"/><path d="m9 8-3 2.5L9 13m6-5 3 2.5-3 2.5M10.5 15.5h3M8 21h8m-4-3.5V21"/>',name:"Разработчик",color:"#c084fc"},
   youtube:{svg:'<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3Z"/>',name:"YouTube",color:"#fb4545"},
   tiktok:{svg:'<path d="M14 3v12.2a4 4 0 1 1-3-3.9M14 3c.5 3 2.3 4.8 5 5.2"/>',name:"TikTok",color:"#67e8f9"},
@@ -1424,14 +1425,15 @@ async function loadAccountBadges(userId){
   ]);
   if(currentUser?.id!==userId) return;
   const types=new Set((awards.data||[]).map(x=>x.badge_type));
+  if(userId===RBSHOP_OWNER_ID) types.add("creator");
   if((roles.data||[]).some(x=>x.role==="moderator")) types.add("moderator");
   if(verified.data?.is_verified || userId===RBSHOP_OWNER_ID) types.add("verified");
-  const order=["verified","moderator","vip","developer","youtube","tiktok","seller","friend","beta"];
+  const order=["creator","verified","moderator","vip","developer","youtube","tiktok","seller","friend","beta"];
   const list=[...types].filter(x=>RBSHOP_BADGES[x]).sort((a,b)=>order.indexOf(a)-order.indexOf(b));
   let wrap=link.querySelector(".account-badges");
   if(!wrap){wrap=document.createElement("span");wrap.className="account-badges";link.appendChild(wrap)}
   wrap.replaceChildren();
-  list.forEach(type=>{const b=RBSHOP_BADGES[type],el=document.createElement("span");el.className="mini-badge";el.innerHTML="<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">"+b.svg+"</svg>";el.title=b.name;el.style.color=b.color;wrap.appendChild(el)});
+  list.forEach(type=>{const b=RBSHOP_BADGES[type],el=document.createElement("span");el.className="mini-badge badge-"+type;el.innerHTML="<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">"+b.svg+"</svg>";el.title=b.name;el.style.color=b.color;wrap.appendChild(el)});
   link.classList.toggle("has-badges",list.length>0);
 }
 function updateAuthUI() {

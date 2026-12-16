@@ -60,54 +60,51 @@ function render(){
 }
 function setTab(tab){activeTab=tab;const team=tab==='team';sellersTab.classList.toggle('active',!team);teamTab.classList.toggle('active',team);searchPanel.hidden=team;teamIntro.hidden=!team;render();}
 sellersTab.addEventListener('click',()=>setTab('sellers'));teamTab.addEventListener('click',()=>setTab('team'));search.addEventListener('input',render);
+let loading=false;
 async function safeQuery(label, request){
+ let timer;
  try{
-  const {data,error}=await request;
-  return {data,error:error?new Error(label+': '+error.message):null};
+  const timeout=new Promise(resolve=>{
+   timer=setTimeout(()=>resolve({data:null,error:new Error(label+': превышено время ожидания (9 сек.)')}),9000);
+  });
+  const query=Promise.resolve(request).then(({data,error})=>({data,error:error?new Error(label+': '+error.message):null})).catch(error=>({data:null,error:new Error(label+': '+(error?.message||String(error)))}));
+  return await Promise.race([query,timeout]);
  }catch(error){
   return {data:null,error:new Error(label+': '+(error?.message||String(error)))};
+ }finally{
+  clearTimeout(timer);
  }
 }
 async function load(){
+ if(loading)return;
+ loading=true;
  count.textContent='Загружаем данные…';results.replaceChildren();
  try{
-  // Загружаем запросы последовательно: профиль создателя не должен зависеть
-  // от общего списка продавцов или таблиц значков/ролей.
-  const ownerResult=await safeQuery('Профиль создателя',db.from('seller_profiles').select('user_id,seller_nickname,avatar_url,description').eq('user_id',OWNER_ID).maybeSingle());
+  // Все запросы независимы: запускаем параллельно, у каждого есть тайм-аут.
+  const [ownerResult,sellersResult,awardsResult,rolesResult]=await Promise.all([
+   safeQuery('Профиль создателя',db.from('seller_profiles').select('user_id,seller_nickname,avatar_url,description').eq('user_id',OWNER_ID).maybeSingle()),
+   safeQuery('Список продавцов',db.from('seller_profiles').select('user_id,seller_nickname,avatar_url,description').order('seller_nickname',{ascending:true}).limit(500)),
+   safeQuery('Значки команды',db.from('user_badge_awards').select('user_id,badge_type').in('badge_type',['friend','beta']).limit(1000)),
+   safeQuery('Роли команды',db.from('user_roles').select('user_id,role').eq('role','moderator').limit(500))
+  ]);
   ownerProfile=ownerResult.data||OWNER_FALLBACK;
-
-  const sellersResult=await safeQuery('Список продавцов',db.from('seller_profiles').select('user_id,seller_nickname,avatar_url,description').order('seller_nickname',{ascending:true}).limit(500));
   sellers=sellersResult.data||[];
-  if(!sellers.some(p=>p.user_id===OWNER_ID))sellers.unshift(ownerProfile||OWNER_FALLBACK);
-
+  if(!sellers.some(p=>p.user_id===OWNER_ID))sellers.unshift(ownerProfile);
   if(!sellers.length)sellers=[OWNER_FALLBACK];
-
-  // Значки и роли загружаются отдельно. Их ошибка не скрывает профили и аватары.
-  const awardsResult=await safeQuery('Значки команды',db.from('user_badge_awards').select('user_id,badge_type').in('badge_type',['friend','beta']).limit(1000));
   awards=awardsResult.data||[];
-
-  const rolesResult=await safeQuery('Роли команды',db.from('user_roles').select('user_id,role').eq('role','moderator').limit(500));
   roles=rolesResult.data||[];
-
   render();
   const warnings=[ownerResult.error,sellersResult.error,awardsResult.error,rolesResult.error].filter(Boolean);
   if(warnings.length){
    console.warn('RBSHOP partial community data:',warnings.map(x=>x.message));
-   count.textContent+=' · Часть данных не загрузилась: '+warnings.map(x=>x.message).join(' | ');
+   count.textContent+=(warnings.some(x=>x.message.includes('превышено время ожидания'))?' · Сервер отвечает слишком долго.':' · Часть данных не загрузилась:')+' '+warnings.map(x=>x.message).join(' | ');
   }
  }catch(error){
   console.error('RBSHOP community load error:',error);
-  // Даже если список продавцов недоступен, показываем известный профиль создателя.
-  if(ownerProfile||OWNER_FALLBACK){
-   sellers=[ownerProfile||OWNER_FALLBACK];awards=[];roles=[];render();
-   count.textContent='Показан профиль создателя; список продавцов временно недоступен.';
-   return;
-  }
-  count.textContent='Не удалось загрузить данные';
-  const box=document.createElement('div');box.className='error';box.style.gridColumn='1/-1';
-  const message=error?.message||String(error);
-  box.textContent='Ошибка загрузки: '+message+(message.includes('Failed to fetch')?' Проверь интернет-соединение и доступность Supabase.':'');
-  results.append(box);
+  ownerProfile=OWNER_FALLBACK;sellers=[OWNER_FALLBACK];awards=[];roles=[];render();
+  count.textContent='Показан профиль создателя; остальные данные временно недоступны.';
+ }finally{
+  loading=false;
  }
 }
 load();

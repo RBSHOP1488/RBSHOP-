@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0712"><title>Поиск продавцов — RBSHOP</title>
+<style>
+:root{color-scheme:dark;--bg:#090611;--panel:#171020;--line:#51366a;--purple:#b66cff;--muted:#bba9ca}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#fff;font-family:Inter,Arial,sans-serif;background:radial-gradient(ellipse at 50% -10%,#54217a 0,#1b0d2b 36%,#090611 75%);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background-image:radial-gradient(#d8b4fe 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(#000,transparent 80%)}
+*{scrollbar-color:#75439b #100a18}.wrap{position:relative;width:min(1080px,calc(100% - 28px));margin:25px auto 65px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}.brand{font-size:25px;font-weight:1000;letter-spacing:-1px;color:#c084fc;text-shadow:0 0 22px #a855f766}.brand span{color:#fff}.back{color:#f3e8ff;text-decoration:none;padding:11px 15px;border:1px solid #704b8c;border-radius:14px;background:#21152f;font-weight:800}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(25px,5vw,48px);border:1px solid #8051a6;border-radius:30px;background:linear-gradient(135deg,#32174b,#1c1228 52%,#120d1b);box-shadow:0 24px 80px #0009,0 0 45px #9333ea26}.hero:before{content:"";position:absolute;z-index:-1;width:330px;height:330px;right:-100px;top:-170px;border-radius:50%;background:#a855f744;filter:blur(12px)}.eyebrow{display:inline-flex;gap:8px;align-items:center;color:#e9d5ff;font-size:12px;font-weight:900;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(31px,6vw,54px);line-height:1.05;letter-spacing:-1.8px;margin:15px 0 12px}.hero h1 span{background:linear-gradient(90deg,#fff,#d8b4fe,#a855f7);background-clip:text;-webkit-background-clip:text;color:transparent}.hero p{max-width:650px;color:#d6c4e5;line-height:1.7;margin:0}
+.tabs{display:flex;gap:10px;margin-top:22px;padding:7px;border:1px solid #51366a;border-radius:18px;background:#120c1b}.tab{flex:1;padding:13px 15px;border:1px solid transparent;border-radius:13px;background:transparent;color:#cbb8dc;font-weight:900;font-size:14px;cursor:pointer}.tab.active{color:#fff;border-color:#9860bd;background:linear-gradient(120deg,#7132a0,#43205f);box-shadow:0 5px 18px #9333ea35}.team-intro{margin-top:18px;padding:16px 18px;border:1px solid #51366a;border-radius:18px;background:linear-gradient(130deg,#21152f,#130d1d);color:#cbb8dc;line-height:1.6}.team-intro strong{color:#fff}.team-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.team-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid currentColor;border-radius:9px;background:#ffffff0b;font-size:11px;font-weight:900}.owner-card{border-color:#5b8fe8;box-shadow:0 0 0 1px #3b82f633,0 15px 40px #2563eb20}.owner-card .name{display:flex;align-items:center;gap:7px}.verified-check{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:#3b82f6;color:white;font-size:13px;font-weight:1000;box-shadow:0 0 14px #3b82f788}.search-panel{margin-top:14px;padding:17px;border:1px solid #51366a;border-radius:22px;background:linear-gradient(145deg,#1b1325,#100b18);box-shadow:0 15px 45px #0005}.search-wrap{display:flex;align-items:center;gap:12px;padding:0 16px;border:1px solid #68458a;border-radius:16px;background:#0c0812;box-shadow:inset 0 2px 10px #0006}.search-icon{font-size:23px;color:#d8b4fe}.search{width:100%;min-width:0;padding:17px 0;border:0;outline:0;background:transparent;color:#fff;font-size:16px}.search::placeholder{color:#8f7b9e}.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 3px 0;color:#a995ba;font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}.card{position:relative;overflow:hidden;display:flex;gap:14px;align-items:center;min-width:0;padding:17px;border:1px solid #49305e;border-radius:21px;background:linear-gradient(145deg,#21152e,#120d1b);text-decoration:none;color:#fff;box-shadow:0 12px 30px #0004;transition:transform .2s,border-color .2s,box-shadow .2s}.card:hover{transform:translateY(-4px);border-color:#b66cff;box-shadow:0 16px 35px #0007,0 0 22px #9333ea24}.avatar{width:66px;height:66px;flex:0 0 66px;border-radius:19px;object-fit:cover;border:1px solid #a855f7;background:#2b1740}.info{min-width:0;flex:1}.name{font-size:17px;font-weight:900;overflow-wrap:anywhere}.roblox{margin-top:6px;color:#bba9ca;font-size:12px;overflow-wrap:anywhere}.badge{display:inline-block;margin-top:8px;padding:4px 8px;border:1px solid #397c57;border-radius:8px;background:#14532d33;color:#86efac;font-size:10px;font-weight:900;letter-spacing:.5px}.arrow{color:#c084fc;font-size:22px}.empty,.error{margin-top:20px;padding:28px;text-align:center;border:1px dashed #68458a;border-radius:20px;background:#160f20;color:#c7b5d8;line-height:1.7}.empty strong{display:block;color:#fff;font-size:18px;margin-bottom:5px}.foot{text-align:center;color:#806d91;font-size:12px;margin-top:26px}
+@media(max-width:820px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.wrap{margin-top:15px}.top{margin-bottom:15px}.brand{font-size:21px}.back{font-size:12px;padding:10px 12px}.hero{border-radius:24px;padding:25px 21px}.grid{grid-template-columns:1fr;gap:11px}.card{padding:14px}.search-panel{padding:12px}.search{font-size:14px}}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><main class="wrap">
+<div class="top"><div class="brand">RB<span>SHOP</span></div><a class="back" href="index.html">← На главную</a></div>
+<section class="hero"><div class="eyebrow">✦ RBSHOP COMMUNITY</div><h1>Найди своего <span>продавца</span></h1><p>Ищи участников RBSHOP по нику продавца или Roblox. Открой профиль, чтобы узнать больше о пользователе.</p></section>
+<nav class="tabs" aria-label="Разделы сообщества"><button class="tab active" id="sellersTab" type="button">🛍️ Продавцы</button><button class="tab" id="teamTab" type="button">✦ Команда RBSHOP</button></nav>
+<section class="search-panel" id="searchPanel"><div class="search-wrap"><span class="search-icon">⌕</span><input id="search" class="search" type="search" placeholder="Введи ник продавца или Roblox…" autocomplete="off"></div><div class="meta"><span id="count">Загружаем продавцов…</span><span>Публичные профили RBSHOP</span></div></section>
+<section id="teamIntro" class="team-intro" hidden><strong>Люди, которые помогают RBSHOP развиваться.</strong><br>Здесь автоматически отображаются только создатель проекта, модераторы, бета-тестеры и друзья проекта.</section>
+<section id="results" class="grid" aria-live="polite"></section><div class="foot">RBSHOP — TTD Universe · Неофициальный фан-проект</div></main>
+<script>
+const SUPABASE_URL="https://xkyjsrsijebtvdwvlval.supabase.co";
+const SUPABASE_KEY="sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const OWNER_ID="359cd4a3-933f-4535-a088-9f110ed47f1f";
+const results=document.getElementById('results'),search=document.getElementById('search'),count=document.getElementById('count');
+const searchPanel=document.getElementById('searchPanel'),teamIntro=document.getElementById('teamIntro');
+const sellersTab=document.getElementById('sellersTab'),teamTab=document.getElementById('teamTab');
+const fallback='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g"><stop stop-color="#9333ea"/><stop offset="1" stop-color="#21152f"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#g)"/><text x="50" y="62" font-family="Arial" font-size="30" font-weight="900" fill="white" text-anchor="middle">RB</text></svg>');
+const badgeInfo={moderator:{label:'Модератор',icon:'🛡️',color:'#c084fc'},beta:{label:'Бета-тестер',icon:'🧪',color:'#22d3ee'},friend:{label:'Друг проекта',icon:'⭐',color:'#60a5fa'}};
+let sellers=[],awards=[],roles=[],ownerProfile=null,activeTab='sellers';
+function makeCard(p,teamBadges=[],isOwner=false){
+ const a=document.createElement('a');a.className='card'+(isOwner?' owner-card':'');a.href='profile.html?id='+encodeURIComponent(p.user_id);
+ const img=document.createElement('img');img.className='avatar';img.alt='Аватар '+(p.seller_nickname||'участника');img.src=p.avatar_url||fallback;img.onerror=()=>{img.src=fallback};
+ const info=document.createElement('div');info.className='info';const name=document.createElement('div');name.className='name';name.textContent=p.seller_nickname||'Участник RBSHOP';
+ if(isOwner){const check=document.createElement('span');check.className='verified-check';check.textContent='✓';check.title='Подтверждённый создатель RBSHOP';name.append(check)}
+ const desc=document.createElement('div');desc.className='roblox';desc.textContent=isOwner?'Создатель проекта RBSHOP':(p.description||'Участник RBSHOP');
+ info.append(name,desc);
+ if(isOwner){const badges=document.createElement('div');badges.className='team-badges';const b=document.createElement('span');b.className='team-badge';b.style.color='#60a5fa';b.textContent='✓ Создатель';badges.append(b);info.append(badges)}
+ else if(teamBadges.length){const badges=document.createElement('div');badges.className='team-badges';teamBadges.forEach(type=>{const data=badgeInfo[type];if(!data)return;const b=document.createElement('span');b.className='team-badge';b.style.color=data.color;b.textContent=data.icon+' '+data.label;badges.append(b)});info.append(badges)}
+ else{const badge=document.createElement('span');badge.className='badge';badge.textContent='✦ ПРОФИЛЬ RBSHOP';info.append(badge)}
+ const arrow=document.createElement('span');arrow.className='arrow';arrow.textContent='›';a.append(img,info,arrow);return a;
+}
+function getTeam(){
+ const map=new Map();
+ for(const p of sellers){const types=new Set();for(const x of awards)if(x.user_id===p.user_id&&badgeInfo[x.badge_type])types.add(x.badge_type);for(const x of roles)if(x.user_id===p.user_id&&x.role==='moderator')types.add('moderator');if(types.size)map.set(p.user_id,{profile:p,badges:[...types]});}
+ const owner=sellers.find(p=>p.user_id===OWNER_ID)||ownerProfile||{user_id:OWNER_ID,seller_nickname:'@RBSHOP',description:'Создатель проекта'};
+ const rest=[...map.entries()].filter(([id])=>id!==OWNER_ID).map(([,v])=>v).sort((a,b)=>(a.profile.seller_nickname||'').localeCompare(b.profile.seller_nickname||'', 'ru'));
+ return [{profile:owner,badges:[],owner:true},...rest];
+}
+function render(){
+ results.replaceChildren();
+ if(activeTab==='team'){
+  const team=getTeam();count.textContent='Участников команды: '+team.length;
+  team.forEach(x=>results.append(makeCard(x.profile,x.badges,!!x.owner)));
+  return;
+ }
+ const q=search.value.trim().toLocaleLowerCase();const list=q?sellers.filter(p=>[p.seller_nickname,p.description].some(v=>(v||'').toLocaleLowerCase().includes(q))):(sellers.filter(p=>p.user_id===OWNER_ID).length?sellers.filter(p=>p.user_id===OWNER_ID):sellers.filter(p=>(p.seller_nickname||'').trim().toLocaleLowerCase()==='@rbshop'));
+ count.textContent=q?`Найдено продавцов: ${list.length}`:'Официальный продавец RBSHOP';
+ if(!list.length){const box=document.createElement('div');box.className='empty';box.style.gridColumn='1/-1';const strong=document.createElement('strong');strong.textContent=q?'Ничего не найдено':'Официальный профиль не найден';box.append(strong,document.createTextNode(q?'Попробуй изменить поисковый запрос.':'Проверь, что профиль @RBSHOP существует в базе продавцов.'));results.append(box);return;}
+ list.forEach(p=>results.append(makeCard(p,[],p.user_id===OWNER_ID)));
+}
+function setTab(tab){activeTab=tab;const team=tab==='team';sellersTab.classList.toggle('active',!team);teamTab.classList.toggle('active',team);searchPanel.hidden=team;teamIntro.hidden=!team;render();}
+sellersTab.addEventListener('click',()=>setTab('sellers'));teamTab.addEventListener('click',()=>setTab('team'));search.addEventListener('input',render);
+async function load(){
+ count.textContent='Загружаем данные…';results.replaceChildren();
+ try{
+  const [s,o,a,r]=await Promise.all([
+   db.from('seller_profiles').select('user_id,seller_nickname,avatar_url,description').order('seller_nickname',{ascending:true}).limit(500),
+   db.from('seller_profiles').select('user_id,seller_nickname,avatar_url,description').eq('user_id',OWNER_ID).maybeSingle(),
+   db.from('user_badge_awards').select('user_id,badge_type').in('badge_type',['friend','beta']).limit(1000),
+   db.from('user_roles').select('user_id,role').eq('role','moderator').limit(500)
+  ]);
+  if(s.error)throw s.error;if(a.error)throw new Error('Не удалось прочитать значки: '+a.error.message);if(r.error)throw new Error('Не удалось прочитать роли: '+r.error.message);
+  sellers=s.data||[];ownerProfile=o.data||sellers.find(p=>p.user_id===OWNER_ID)||null;
+  if(ownerProfile&&!sellers.some(p=>p.user_id===OWNER_ID))sellers.unshift(ownerProfile);
+  awards=a.data||[];roles=r.data||[];render();
+ }catch(error){console.error('RBSHOP community load error:',error);count.textContent='Не удалось загрузить данные';const box=document.createElement('div');box.className='error';box.style.gridColumn='1/-1';box.textContent='Ошибка загрузки: '+(error?.message||String(error))+'. Проверь SQL-политики публичного чтения таблиц user_badge_awards и user_roles.';results.append(box)}
+}
+load();
+for(const table of ['user_badge_awards','user_roles'])db.channel('community-'+table).on('postgres_changes',{event:'*',schema:'public',table},load).subscribe();
+</script></body></html>

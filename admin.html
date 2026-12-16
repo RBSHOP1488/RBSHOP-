@@ -97,7 +97,7 @@ button.secondary{background:#30223f;border:1px solid #523b68}button.danger{backg
         <section class="card">
           <h2>Каталог юнитов</h2>
           <div class="toolbar"><input id="unitSearch" placeholder="Поиск по названию..."><select id="gameFilter"><option value="all">Все каталоги</option><option value="ttd">TTD</option><option value="legacy">LEGACY TTD</option></select><select id="stockFilter"><option value="all">Любое наличие</option><option value="yes">В наличии</option><option value="no">Нет в наличии</option></select></div>
-          <div class="import-row"><input id="unitsImportFile" type="file" accept=".json,application/json"><button id="importUnitsBtn" type="button">Импортировать JSON в TTD</button></div><p class="import-note">Импорт добавляет только новые юниты с редкостью Exclusive, Celestial или Ultimate в TTD. LEGACY TTD не затрагивается. Цены пустые, наличие выключено.</p>
+          <div class="import-row"><button id="autoImportUnitsBtn" type="button">Загрузить 190 юнитов автоматически</button><input id="unitsImportFile" type="file" accept=".json,application/json"><button id="importUnitsBtn" type="button">Импортировать JSON в TTD</button></div><p class="import-note">Импорт добавляет только новые юниты с редкостью Exclusive, Celestial или Ultimate в TTD. LEGACY TTD не затрагивается. Цены пустые, наличие выключено.</p>
           <div id="units"><div class="empty">Загрузка каталога...</div></div>
         </section>
         <section class="card section">
@@ -237,11 +237,7 @@ async function toggleAvailability(unit){
  say((unit.name||"Юнит")+": "+(next?"теперь в наличии.":"снят с наличия."));
 }
 
-$("importUnitsBtn").onclick=async()=>{
- const file=$("unitsImportFile").files?.[0];
- if(!file){say("Сначала выбери JSON-файл со списком юнитов.");return}
- let rows;
- try{rows=JSON.parse(await file.text())}catch(e){say("Файл не читается как JSON.");return}
+async function importUnitRows(rows){
  if(!Array.isArray(rows)){say("В JSON должен быть массив юнитов [].");return}
  const allowedRarities=new Set(["exclusive","celestial","ultimate"]);
  const clean=rows.map(x=>({
@@ -256,9 +252,9 @@ $("importUnitsBtn").onclick=async()=>{
  const fresh=clean.filter(x=>!existing.has(x.name.toLowerCase()));
  const unique=[];const seen=new Set();
  for(const x of fresh){const k=x.name.toLowerCase();if(!seen.has(k)){seen.add(k);unique.push(x)}}
- if(!unique.length){say("Новых юнитов нет: такие названия уже есть в каталоге.");return}
+ if(!unique.length){say("Новых юнитов нет: такие названия уже есть в TTD.");return}
  if(!confirm("Добавить "+unique.length+" новых юнитов только в TTD? Цены будут пустыми, наличие выключено."))return;
- const btn=$("importUnitsBtn");btn.disabled=true;
+ const btn=$("importUnitsBtn"),autoBtn=$("autoImportUnitsBtn");btn.disabled=true;autoBtn.disabled=true;
  try{
   let done=0;
   for(let i=0;i<unique.length;i+=40){
@@ -270,7 +266,23 @@ $("importUnitsBtn").onclick=async()=>{
   say("Импорт завершён: добавлено "+done+" юнитов в TTD. Цены пустые, наличие выключено.");
   $("unitsImportFile").value="";await loadUnits();
  }catch(e){say("Импорт остановлен. "+e.message);await loadUnits()}
- finally{btn.disabled=false}
+ finally{btn.disabled=false;autoBtn.disabled=false}
+}
+$("importUnitsBtn").onclick=async()=>{
+ const file=$("unitsImportFile").files?.[0];
+ if(!file){say("Сначала выбери JSON-файл или используй автоматическую загрузку.");return}
+ try{await importUnitRows(JSON.parse(await file.text()))}catch(e){say("Файл не читается как JSON.")}
+};
+$("autoImportUnitsBtn").onclick=async()=>{
+ const btn=$("autoImportUnitsBtn");btn.disabled=true;btn.textContent="Загружаю список...";
+ try{
+  const response=await fetch("https://raw.githubusercontent.com/RBSHOP1488/RBSHOP-/main/data/ttd-units.json",{cache:"no-store"});
+  if(!response.ok)throw new Error("GitHub вернул ошибку "+response.status);
+  const rows=await response.json();
+  say("Список получен: "+rows.length+" записей. Подготавливаю импорт...");
+  await importUnitRows(rows);
+ }catch(e){say("Не удалось загрузить список автоматически: "+e.message+". Попробуй обновить страницу.")}
+ finally{btn.disabled=false;btn.textContent="Загрузить 190 юнитов автоматически"}
 };
 
 async function loadOrders(){

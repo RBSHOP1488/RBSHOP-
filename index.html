@@ -861,12 +861,7 @@ header .menu-btn{display:inline-flex!important;align-items:center!important;just
     placeholder="🔍 Поиск юнита..."
   >
 
-  <div class="filters">
-    <button class="active" data-filter="Все">Все</button>
-    <button data-filter="Mythic">Mythic</button>
-    <button data-filter="Godly">Godly</button>
-    <button data-filter="Legendary">Legendary</button>
-  </div>
+  <div class="filters" id="catalogFilters"></div>
 
   <div class="grid" id="unitGrid"></div>
 
@@ -1135,6 +1130,21 @@ const supabaseClient = window.supabase.createClient(
 let units = [];
 let activeFilter = "Все";
 let activeGame = "ttd";
+let catalogFilterLabels=["Exclusive","Celestial","Ultimate"];
+const filtersBox=document.getElementById("catalogFilters");
+const legacyFiltersHTML='<button class="active" data-filter="Все">Все</button><button data-filter="Mythic">Mythic</button><button data-filter="Godly">Godly</button><button data-filter="Legendary">Legendary</button>';
+
+async function showCatalogFilters(game){
+  if(game==="legacy"){
+    filtersBox.innerHTML=legacyFiltersHTML;
+  }else{
+    const {data,error}=await supabaseClient.from("catalog_filters").select("label,position").eq("game","ttd").order("position",{ascending:true});
+    if(!error && data && data.length) catalogFilterLabels=data.map(x=>x.label);
+    filtersBox.innerHTML='<button class="active" data-filter="Все">Все</button>'+catalogFilterLabels.map(label=>'<button data-filter="'+String(label).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'">'+String(label).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</button>').join("");
+  }
+  activeFilter="Все";
+  filtersBox.querySelectorAll("button").forEach(button=>button.classList.toggle("active",button.dataset.filter==="Все"));
+}
 
 const grid = document.getElementById("unitGrid");
 const search = document.getElementById("search");
@@ -1148,7 +1158,7 @@ function render() {
 
     return unitGame === activeGame &&
       unit.name.toLowerCase().includes(query) &&
-      (activeFilter === "Все" || unit.rarity === activeFilter);
+      (activeFilter === "Все" || String(unit.rarity||"").trim().toLowerCase() === activeFilter.trim().toLowerCase());
   });
 
   grid.innerHTML = "";
@@ -1247,6 +1257,7 @@ async function loadUnits() {
   }
 
   units = data || [];
+  await showCatalogFilters(activeGame);
   updateCart();
   render();
 }
@@ -1260,26 +1271,17 @@ document.querySelectorAll(".game-tab").forEach(button => {
       tab.classList.toggle("active", tab === button);
     });
 
-    activeFilter = "Все";
-    document.querySelectorAll(".filters button").forEach(filter => {
-      filter.classList.toggle("active", filter.dataset.filter === "Все");
-    });
-
+    await showCatalogFilters(activeGame);
     render();
   });
 });
 
-document.querySelectorAll(".filters button")
-.forEach(button => {
-  button.addEventListener("click", () => {
-    activeFilter = button.dataset.filter;
-
-    document.querySelectorAll(".filters button")
-    .forEach(b => b.classList.remove("active"));
-
-    button.classList.add("active");
-    render();
-  });
+filtersBox.addEventListener("click", event => {
+  const button=event.target.closest("button[data-filter]");
+  if(!button)return;
+  activeFilter=button.dataset.filter;
+  filtersBox.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b===button));
+  render();
 });
 
 search.addEventListener("input", render);

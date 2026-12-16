@@ -22,7 +22,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;ba
 .badges{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0;margin-top:9px}
 .badge{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:12px;background:#ffffff0c;border:1px solid currentColor;font-size:12px;font-weight:800}
 .badge svg{width:21px;height:21px;flex:0 0 21px;stroke-width:2.8;filter:drop-shadow(0 0 5px currentColor)}
-.badge.owner-verified{width:25px;height:25px;min-width:25px;padding:0;gap:0;border:0;border-radius:50%;background:transparent;justify-content:center;flex:0 0 25px}
+.badge.owner-verified{width:25px;height:25px;min-width:25px;padding:0;gap:0;border:0;border-radius:50%;background:transparent;justify-content:center;flex:0 0 25px}.badge.badge-creator{background:linear-gradient(135deg,#c026ff30,#7e22ce22);box-shadow:0 0 17px #c026ff66,inset 0 0 10px #e879f933}.badge.badge-vip{background:linear-gradient(135deg,#facc1533,#a1620722);box-shadow:0 0 17px #facc1566,inset 0 0 10px #fde04733}
 .badge.owner-verified svg{width:25px;height:25px;flex:0 0 25px}.badge.owner-verified span{display:none}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
 .edit,.save{background:linear-gradient(120deg,#9333ea,#6d28d9);border-color:#c084fc}
@@ -56,9 +56,10 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;ba
 const SUPABASE_URL="https://xkyjsrsijebtvdwlvval.supabase.co",SUPABASE_KEY="sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const RBSHOP_OWNER_ID = "359cd4a3-933f-4535-a088-9f110ed47f1f";
 const badgeMap={
-moderator:{name:"Модератор",color:"#c084fc",svg:'<path d="M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11ZM3.5 19c.4-3 2.5-4.8 5.5-4.8 1.3 0 2.4.3 3.3 1"/><path d="m18 11 .8 1.2 1.5.1.1 1.5 1.1.9-.7 1.3.3 1.5-1.4.6-.5 1.4-1.5-.2-1.1 1-1.1-1-1.5.2-.5-1.4-1.4-.6.3-1.5-.7-1.3 1.1-.9.1-1.5 1.5-.1Z"/><circle cx="17.5" cy="16" r="1.6"/>'},
+creator:{name:"Создатель",color:"#d946ef",svg:'<path d="m12 2 2.4 6.8 7.1.2-5.6 4.2 2.1 6.8-6-4-6 4 2.1-6.8L2.5 9l7.1-.2Z"/>'},
+moderator:{name:"Модератор",color:"#60a5fa",svg:'<path d="M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11ZM3.5 19c.4-3 2.5-4.8 5.5-4.8 1.3 0 2.4.3 3.3 1"/><path d="m18 11 .8 1.2 1.5.1.1 1.5 1.1.9-.7 1.3.3 1.5-1.4.6-.5 1.4-1.5-.2-1.1 1-1.1-1-1.5.2-.5-1.4-1.4-.6.3-1.5-.7-1.3 1.1-.9.1-1.5 1.5-.1Z"/><circle cx="17.5" cy="16" r="1.6"/>'},
 verified:{name:"Верифицирован",color:"#60a5fa",svg:'<circle cx="12" cy="12" r="10" fill="#3b82f6" stroke="none"/><path d="m7.2 12.2 3.1 3.1 6.7-7" stroke="#fff" stroke-width="2.7"/>'},
-vip:{name:"VIP",color:"#fbbf24",svg:'<path d="m12 2 2.8 6.2 6.7.7-5 4.5 1.4 6.6L12 16.6l-5.9 3.4 1.4-6.6-5-4.5 6.7-.7Z"/>'},
+vip:{name:"VIP",color:"#facc15",svg:'<path d="m12 2 2.8 6.2 6.7.7-5 4.5 1.4 6.6L12 16.6l-5.9 3.4 1.4-6.6-5-4.5 6.7-.7Z"/>'},
 developer:{name:"Разработчик",color:"#c084fc",svg:'<rect x="2.5" y="3.5" width="19" height="14" rx="2"/><path d="m9 8-3 2.5L9 13m6-5 3 2.5-3 2.5M10.5 15.5h3M8 21h8m-4-3.5V21"/>'},
 youtube:{name:"YouTube",color:"#fb4545",svg:'<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3Z"/>'},
 tiktok:{name:"TikTok",color:"#67e8f9",svg:'<path d="M14 3v12.2a4 4 0 1 1-3-3.9M14 3c.5 3 2.3 4.8 5 5.2"/>'},
@@ -107,15 +108,16 @@ async function loadBadges(){
   db.from("user_badges").select("is_verified").eq("user_id",id).maybeSingle()
  ]);
  const types=new Set((a.data||[]).map(x=>x.badge_type));
+ if(id===RBSHOP_OWNER_ID)types.add("creator");
  if((r.data||[]).some(x=>x.role==="moderator"))types.add("moderator");
  if(v.data?.is_verified || id===RBSHOP_OWNER_ID)types.add("verified");
  const box=document.getElementById("badges");box.replaceChildren();
  const verified=document.getElementById("verifiedMark");verified.replaceChildren();verified.classList.add("hidden");
- const order=["verified","moderator","vip","developer","youtube","tiktok","seller","friend","beta"];
+ const order=["creator","verified","moderator","vip","developer","youtube","tiktok","seller","friend","beta"];
  [...types].sort((a,b)=>order.indexOf(a)-order.indexOf(b)).forEach(t=>{
   const b=badgeMap[t];if(!b)return;
   if(t==="verified"){verified.style.color=b.color;verified.innerHTML=badgeSvg(b);verified.classList.remove("hidden");return;}
-  const el=document.createElement("span");el.className="badge";el.style.color=b.color;el.innerHTML=badgeSvg(b)+"<span>"+b.name+"</span>";box.appendChild(el);
+  const el=document.createElement("span");el.className="badge badge-"+t;el.style.color=b.color;el.innerHTML=badgeSvg(b)+"<span>"+b.name+"</span>";box.appendChild(el);
  });
  if(a.error||r.error||v.error)status.textContent="Профиль загружен, но значки не удалось получить. Проверь права доступа к таблицам значков.";
 }

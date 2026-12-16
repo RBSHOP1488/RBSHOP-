@@ -243,15 +243,16 @@ $("importUnitsBtn").onclick=async()=>{
  let rows;
  try{rows=JSON.parse(await file.text())}catch(e){say("Файл не читается как JSON.");return}
  if(!Array.isArray(rows)){say("В JSON должен быть массив юнитов [].");return}
+ const allowedRarities=new Set(["exclusive","celestial","ultimate"]);
  const clean=rows.map(x=>({
    name:String(x.name||x.title||"").trim(),
-   rarity:String(x.rarity||x.category||"Unknown").trim(),
+   rarity:String(x.rarity||x.category||"").trim(),
    description:String(x.description||"").trim(),
    image_url:String(x.image_url||x.image||x.imageUrl||"").trim()||null,
    availability:false,price_uah:null,price_rub:null,price_usd:null,game:"ttd"
- })).filter(x=>x.name);
- if(!clean.length){say("В файле не найдено ни одного юнита с названием.");return}
- const existing=new Set(allUnits.map(u=>(u.name||"").trim().toLowerCase()));
+ })).filter(x=>x.name&&allowedRarities.has(x.rarity.toLowerCase()));
+ if(!clean.length){say("В файле нет юнитов с редкостью Exclusive, Celestial или Ultimate.");return}
+ const existing=new Set(allUnits.filter(u=>(u.game||"ttd")==="ttd").map(u=>(u.name||"").trim().toLowerCase()));
  const fresh=clean.filter(x=>!existing.has(x.name.toLowerCase()));
  const unique=[];const seen=new Set();
  for(const x of fresh){const k=x.name.toLowerCase();if(!seen.has(k)){seen.add(k);unique.push(x)}}

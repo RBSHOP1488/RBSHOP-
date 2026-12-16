@@ -59,20 +59,42 @@ function render(){
 }
 function setTab(tab){activeTab=tab;const team=tab==='team';sellersTab.classList.toggle('active',!team);teamTab.classList.toggle('active',team);searchPanel.hidden=team;teamIntro.hidden=!team;render();}
 sellersTab.addEventListener('click',()=>setTab('sellers'));teamTab.addEventListener('click',()=>setTab('team'));search.addEventListener('input',render);
+async function safeQuery(label, request){
+ try{
+  const {data,error}=await request;
+  return {data,error:error?new Error(label+': '+error.message):null};
+ }catch(error){
+  return {data:null,error:new Error(label+': '+(error?.message||String(error)))};
+ }
+}
 async function load(){
  count.textContent='Загружаем данные…';results.replaceChildren();
  try{
   const [s,o,a,r]=await Promise.all([
-   db.from('seller_profiles').select('user_id,seller_nickname,avatar_url,description').order('seller_nickname',{ascending:true}).limit(500),
-   db.from('seller_profiles').select('user_id,seller_nickname,avatar_url,description').eq('user_id',OWNER_ID).maybeSingle(),
-   db.from('user_badge_awards').select('user_id,badge_type').in('badge_type',['friend','beta']).limit(1000),
-   db.from('user_roles').select('user_id,role').eq('role','moderator').limit(500)
+   safeQuery('Профили продавцов',db.from('seller_profiles').select('user_id,seller_nickname,avatar_url,description').order('seller_nickname',{ascending:true}).limit(500)),
+   safeQuery('Профиль создателя',db.from('seller_profiles').select('user_id,seller_nickname,avatar_url,description').eq('user_id',OWNER_ID).maybeSingle()),
+   safeQuery('Значки команды',db.from('user_badge_awards').select('user_id,badge_type').in('badge_type',['friend','beta']).limit(1000)),
+   safeQuery('Роли команды',db.from('user_roles').select('user_id,role').eq('role','moderator').limit(500))
   ]);
-  if(s.error)throw s.error;if(a.error)throw new Error('Не удалось прочитать значки: '+a.error.message);if(r.error)throw new Error('Не удалось прочитать роли: '+r.error.message);
-  sellers=s.data||[];ownerProfile=o.data||sellers.find(p=>p.user_id===OWNER_ID)||null;
+  if(s.error&&o.error)throw new Error('Не удалось загрузить профили из Supabase. '+s.error.message+'; '+o.error.message);
+  sellers=s.data||[];
+  ownerProfile=o.data||sellers.find(p=>p.user_id===OWNER_ID)||null;
   if(ownerProfile&&!sellers.some(p=>p.user_id===OWNER_ID))sellers.unshift(ownerProfile);
-  awards=a.data||[];roles=r.data||[];render();
- }catch(error){console.error('RBSHOP community load error:',error);count.textContent='Не удалось загрузить данные';const box=document.createElement('div');box.className='error';box.style.gridColumn='1/-1';box.textContent='Ошибка загрузки: '+(error?.message||String(error))+'. Проверь SQL-политики публичного чтения таблиц user_badge_awards и user_roles.';results.append(box)}
+  awards=a.data||[];roles=r.data||[];
+  render();
+  const warnings=[s.error,o.error,a.error,r.error].filter(Boolean);
+  if(warnings.length){
+   console.warn('RBSHOP partial community data:',warnings.map(x=>x.message));
+   count.textContent+=' · Некоторые данные команды не загрузились (возможна ошибка сети или доступа).';
+  }
+ }catch(error){
+  console.error('RBSHOP community load error:',error);
+  count.textContent='Не удалось загрузить данные';
+  const box=document.createElement('div');box.className='error';box.style.gridColumn='1/-1';
+  const message=error?.message||String(error);
+  box.textContent='Ошибка загрузки: '+message+(message.includes('Failed to fetch')?' Проверь интернет-соединение и доступность Supabase.':'');
+  results.append(box);
+ }
 }
 load();
 for(const table of ['user_badge_awards','user_roles'])db.channel('community-'+table).on('postgres_changes',{event:'*',schema:'public',table},load).subscribe();

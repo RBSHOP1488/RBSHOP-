@@ -108,6 +108,16 @@ async function safeQuery(label, request){
   clearTimeout(timer);
  }
 }
+async function loadProfileRows(label,queryFactory){
+ let result=await safeQuery(label,queryFactory(true));
+ // Совместимость со схемой: если необязательное поле description отсутствует,
+ // повторяем запрос без него, иначе Supabase вернёт ноль профилей целиком.
+ if(result.error && /column .* does not exist|schema cache/i.test(result.error.message||'')){
+  result=await safeQuery(label+' (без описания)',queryFactory(false));
+  if(result.data)result.data=result.data.map(p=>({...p,description:p.description||''}));
+ }
+ return result;
+}
 async function load(){
  if(loading)return;
  loading=true;
@@ -115,8 +125,8 @@ async function load(){
  try{
   // Все запросы независимы: запускаем параллельно, у каждого есть тайм-аут.
   const [ownerResult,sellersResult,awardsResult,rolesResult,verifiedResult]=await Promise.all([
-   safeQuery('Профиль создателя',db.from('seller_profiles').select('user_id,seller_nickname,avatar_url,description').eq('user_id',OWNER_ID).maybeSingle()),
-   safeQuery('Список продавцов',db.from('seller_profiles').select('user_id,seller_nickname,avatar_url,description').order('seller_nickname',{ascending:true}).limit(500)),
+   loadProfileRows('Профиль создателя',withDescription=>db.from('seller_profiles').select(withDescription?'user_id,seller_nickname,avatar_url,description':'user_id,seller_nickname,avatar_url').eq('user_id',OWNER_ID).maybeSingle()),
+   loadProfileRows('Список продавцов',withDescription=>db.from('seller_profiles').select(withDescription?'user_id,seller_nickname,avatar_url,description':'user_id,seller_nickname,avatar_url').order('seller_nickname',{ascending:true}).limit(500)),
    safeQuery('Значки команды',db.from('user_badge_awards').select('user_id,badge_type').limit(1000)),
    safeQuery('Роли команды',db.from('user_roles').select('user_id,role').limit(1000)),
    safeQuery('Верификация профилей',db.from('user_badges').select('user_id,is_verified').eq('is_verified',true).limit(1000))
@@ -135,8 +145,8 @@ async function load(){
     .filter(id=>id && id!==OWNER_ID && !sellers.some(p=>p.user_id===id));
   let teamProfilesResult={data:[],error:null};
   if(teamIds.length){
-   teamProfilesResult=await safeQuery('Профили команды',db.from('seller_profiles')
-    .select('user_id,seller_nickname,avatar_url,description').in('user_id',teamIds));
+   teamProfilesResult=await loadProfileRows('Профили команды',withDescription=>db.from('seller_profiles')
+    .select(withDescription?'user_id,seller_nickname,avatar_url,description':'user_id,seller_nickname,avatar_url').in('user_id',teamIds));
    if(teamProfilesResult.data?.length){
     const fetchedProfiles=teamProfilesResult.data;
     for(const profile of fetchedProfiles){

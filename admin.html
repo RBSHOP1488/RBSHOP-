@@ -97,7 +97,7 @@ button.secondary{background:#30223f;border:1px solid #523b68}button.danger{backg
         <section class="card">
           <h2>Каталог юнитов</h2>
           <div class="toolbar"><input id="unitSearch" placeholder="Поиск по названию..."><select id="gameFilter"><option value="all">Все каталоги</option><option value="ttd">TTD</option><option value="legacy">LEGACY TTD</option></select><select id="stockFilter"><option value="all">Любое наличие</option><option value="yes">В наличии</option><option value="no">Нет в наличии</option></select></div>
-          <div class="import-row"><input id="unitsImportFile" type="file" accept=".json,application/json"><button id="importUnitsBtn" type="button">Импортировать JSON в TTD</button></div><p class="import-note">Импорт добавляет только новые юниты в TTD. Цены оставляет пустыми, наличие — выключенным. Формат файла: JSON-массив объектов с полями name, rarity, image_url (необязательно), description (необязательно).</p>
+          <div class="import-row"><input id="unitsImportFile" type="file" accept=".json,application/json"><button id="importUnitsBtn" type="button">Импортировать JSON в TTD</button></div><p class="import-note">Импорт добавляет только новые юниты с редкостью Exclusive, Celestial или Ultimate в TTD. LEGACY TTD не затрагивается. Цены пустые, наличие выключено.</p>
           <div id="units"><div class="empty">Загрузка каталога...</div></div>
         </section>
         <section class="card section">

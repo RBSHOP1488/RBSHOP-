@@ -29,7 +29,7 @@ button.secondary{background:#30223f;border:1px solid #523b68}button.danger{backg
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
 .stat{padding:17px;border-radius:14px;background:#1b1428;border:1px solid var(--line)}
 .stat strong{display:block;font-size:27px;color:#d8b4fe;margin-top:5px}.stat span{font-size:12px;color:var(--muted)}
-.layout{display:grid;grid-template-columns:minmax(300px,390px) 1fr;gap:18px;align-items:start}
+.layout{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.full{grid-column:1/-1}
 .game-choice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 15px}
 .game-choice button{background:#21182e;border:1px solid #4b3560}.game-choice button.active{background:linear-gradient(110deg,#7e22ce,#a21caf);border-color:#d8b4fe}
@@ -71,6 +71,17 @@ button.secondary{background:#30223f;border:1px solid #523b68}button.danger{backg
       <div class="stat"><span>Заявок</span><strong id="statOrders">—</strong></div>
     </div>
 
+    <section class="card section" id="catalogFiltersCard">
+      <h2>🎚️ Управление фильтрами TTD</h2>
+      <p class="muted">Фильтр «Все» закреплён первым. Остальные можно добавлять, удалять и переставлять. Юниты распределяются автоматически по совпадению редкости. LEGACY TTD не изменяется.</p>
+      <div class="form-grid">
+        <div class="full"><label for="newCatalogFilter">Название нового фильтра</label><input id="newCatalogFilter" placeholder="Например, Exclusive"></div>
+      </div>
+      <div class="form-buttons"><button id="addCatalogFilterBtn" type="button">Добавить фильтр</button></div>
+      <div id="catalogFiltersList" style="margin-top:14px"><div class="empty">Загрузка фильтров...</div></div>
+      <div id="catalogFiltersStatus" class="muted" role="status" aria-live="polite" style="margin-top:10px"></div>
+    </section>
+
     <div class="layout">
       <section class="card">
         <h2 id="formTitle">＋ Добавить юнита</h2>
@@ -94,12 +105,7 @@ button.secondary{background:#30223f;border:1px solid #523b68}button.danger{backg
       </section>
 
       <div>
-        <section class="card">
-          <h2>Каталог юнитов</h2>
-          <div class="toolbar"><input id="unitSearch" placeholder="Поиск по названию..."><select id="gameFilter"><option value="all">Все каталоги</option><option value="ttd">TTD</option><option value="legacy">LEGACY TTD</option></select><select id="stockFilter"><option value="all">Любое наличие</option><option value="yes">В наличии</option><option value="no">Нет в наличии</option></select></div>
-          <div class="import-row"><button id="autoImportUnitsBtn" type="button">Загрузить 190 юнитов автоматически</button><input id="unitsImportFile" type="file" accept=".json,application/json"><button id="importUnitsBtn" type="button">Импортировать JSON в TTD</button></div><p class="import-note">Импорт добавляет только новые юниты с редкостью Exclusive, Celestial или Ultimate в TTD. LEGACY TTD не затрагивается. Цены пустые, наличие выключено.</p>
-          <div id="units"><div class="empty">Загрузка каталога...</div></div>
-        </section>
+        <!-- Список юнитов перенесён в самый низ админки -->
         <section class="card section">
           <h2>📦 Заявки</h2>
           <div class="top-actions" style="margin-bottom:12px"><button class="secondary" id="refreshOrders">Обновить заявки</button></div>
@@ -157,7 +163,14 @@ button.secondary{background:#30223f;border:1px solid #523b68}button.danger{backg
       <div id="moderationStatus" class="muted" role="status" aria-live="polite" style="margin-top:12px"></div>
     </section>
 
-<p id="status"></p>
+<section class="card">
+          <h2>Каталог юнитов</h2>
+          <div class="toolbar"><input id="unitSearch" placeholder="Поиск по названию..."><select id="gameFilter"><option value="all">Все каталоги</option><option value="ttd">TTD</option><option value="legacy">LEGACY TTD</option></select><select id="stockFilter"><option value="all">Любое наличие</option><option value="yes">В наличии</option><option value="no">Нет в наличии</option></select></div>
+          <div class="import-row"><button id="autoImportUnitsBtn" type="button">Загрузить 190 юнитов автоматически</button><input id="unitsImportFile" type="file" accept=".json,application/json"><button id="importUnitsBtn" type="button">Импортировать JSON в TTD</button></div><p class="import-note">Импорт добавляет только новые юниты с редкостью Exclusive, Celestial или Ultimate в TTD. LEGACY TTD не затрагивается. Цены пустые, наличие выключено.</p>
+          <div id="units"><div class="empty">Загрузка каталога...</div></div>
+        </section>
+
+    <p id="status"></p>
   </div>
 </div>
 
@@ -180,10 +193,72 @@ async function checkAdmin(){
  if(!user){$("login").style.display="block";$("panel").style.display="none";return}
  const {data,error}=await db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle();
  if(error||!data){$("loginStatus").textContent="У этого аккаунта нет прав администратора.";await db.auth.signOut();return}
- $("login").style.display="none";$("panel").style.display="block";await Promise.all([loadUnits(),loadOrders()]);
+ $("login").style.display="none";$("panel").style.display="block";await Promise.all([loadUnits(),loadOrders(),loadCatalogFilters()]);
 }
 $("loginBtn").onclick=async()=>{ $("loginStatus").textContent="Выполняется вход...";const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){$("loginStatus").textContent="Ошибка входа: "+error.message;return}await checkAdmin() };
 $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});
+
+let catalogFilters=[];
+async function loadCatalogFilters(){
+ const box=$("catalogFiltersList");
+ box.innerHTML='<div class="empty">Загрузка...</div>';
+ const {data,error}=await db.from("catalog_filters").select("id,label,position").eq("game","ttd").order("position",{ascending:true});
+ if(error){box.innerHTML='<div class="empty">Ошибка загрузки. Проверь, что SQL для catalog_filters выполнен.</div>';$("catalogFiltersStatus").textContent=error.message;return}
+ catalogFilters=data||[];
+ if(!catalogFilters.length){
+  const defaults=["Exclusive","Celestial","Ultimate"].map((label,position)=>({game:"ttd",label,position}));
+  const seeded=await db.from("catalog_filters").insert(defaults).select("id,label,position");
+  if(!seeded.error)catalogFilters=seeded.data||[];
+ }
+ renderCatalogFilters();
+}
+function renderCatalogFilters(){
+ const box=$("catalogFiltersList");box.innerHTML="";
+ if(!catalogFilters.length){box.innerHTML='<div class="empty">Пока нет фильтров. Добавь первый выше.</div>';return}
+ catalogFilters.forEach((f,index)=>{
+  const row=document.createElement("div");row.className="unit";
+  const info=document.createElement("div");info.className="unit-info";info.textContent=f.label;
+  const actions=document.createElement("div");actions.className="unit-actions";
+  const left=document.createElement("button");left.className="secondary";left.textContent="←";left.title="Переместить левее";left.disabled=index===0;left.onclick=()=>moveCatalogFilter(index,-1);
+  const right=document.createElement("button");right.className="secondary";right.textContent="→";right.title="Переместить правее";right.disabled=index===catalogFilters.length-1;right.onclick=()=>moveCatalogFilter(index,1);
+  const rename=document.createElement("button");rename.className="ghost";rename.textContent="Переименовать";rename.onclick=()=>renameCatalogFilter(f);
+  const del=document.createElement("button");del.className="danger";del.textContent="Удалить";del.onclick=()=>deleteCatalogFilter(f);
+  actions.append(left,right,rename,del);row.append(info,actions);box.appendChild(row);
+ });
+}
+async function saveCatalogFilterOrder(){
+ for(let n=0;n<catalogFilters.length;n++){
+  const {error}=await db.from("catalog_filters").update({position:n}).eq("id",catalogFilters[n].id);
+  if(error)throw error;
+ }
+}
+async function moveCatalogFilter(index,delta){
+ const next=index+delta;if(next<0||next>=catalogFilters.length)return;
+ [catalogFilters[index],catalogFilters[next]]=[catalogFilters[next],catalogFilters[index]];
+ try{await saveCatalogFilterOrder();$("catalogFiltersStatus").textContent="Порядок фильтров сохранён.";renderCatalogFilters()}
+ catch(e){$("catalogFiltersStatus").textContent="Не удалось сохранить порядок: "+e.message;await loadCatalogFilters()}
+}
+$("addCatalogFilterBtn").onclick=async()=>{
+ const label=$("newCatalogFilter").value.trim();
+ if(!label){$("catalogFiltersStatus").textContent="Введи название фильтра.";return}
+ if(label.toLowerCase()==="все"||catalogFilters.some(f=>f.label.toLowerCase()===label.toLowerCase())){$("catalogFiltersStatus").textContent="Такой фильтр уже существует или зарезервирован.";return}
+ const {data,error}=await db.from("catalog_filters").insert({game:"ttd",label,position:catalogFilters.length}).select("id,label,position").single();
+ if(error){$("catalogFiltersStatus").textContent="Ошибка: "+error.message;return}
+ catalogFilters.push(data);$("newCatalogFilter").value="";renderCatalogFilters();$("catalogFiltersStatus").textContent="Фильтр добавлен.";
+};
+async function renameCatalogFilter(f){
+ const label=prompt("Новое название фильтра:",f.label);if(label===null)return;
+ const clean=label.trim();if(!clean||clean.toLowerCase()==="все"||catalogFilters.some(x=>x.id!==f.id&&x.label.toLowerCase()===clean.toLowerCase())){alert("Название пустое, зарезервировано или уже используется.");return}
+ const {error}=await db.from("catalog_filters").update({label:clean}).eq("id",f.id);
+ if(error){$("catalogFiltersStatus").textContent="Ошибка переименования: "+error.message;return}
+ f.label=clean;renderCatalogFilters();$("catalogFiltersStatus").textContent="Название изменено. Редкость юнитов автоматически не меняется.";
+}
+async function deleteCatalogFilter(f){
+ if(!confirm("Удалить фильтр «"+f.label+"»? Юниты останутся в каталоге."))return;
+ const {error}=await db.from("catalog_filters").delete().eq("id",f.id);
+ if(error){$("catalogFiltersStatus").textContent="Ошибка удаления: "+error.message;return}
+ catalogFilters=catalogFilters.filter(x=>x.id!==f.id);await saveCatalogFilterOrder();renderCatalogFilters();$("catalogFiltersStatus").textContent="Фильтр удалён. Юниты не удалены.";
+}
 
 async function loadUnits(){
  $("units").innerHTML='<div class="empty">Загрузка...</div>';

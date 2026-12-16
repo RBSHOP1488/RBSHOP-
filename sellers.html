@@ -123,8 +123,12 @@ async function load(){
   ]);
   ownerProfile={...OWNER_FALLBACK,...(ownerResult.data||{})};
   if(!ownerProfile.avatar_url)ownerProfile.avatar_url=OWNER_FALLBACK.avatar_url;
-  sellers=(sellersResult.data||[]).map(p=>p.user_id===OWNER_ID?{...OWNER_FALLBACK,...p,avatar_url:p.avatar_url||OWNER_FALLBACK.avatar_url}:p);
-  awards=awardsResult.data||[];
+  // Для карточки создателя используем отдельный результат ownerResult:
+  // общий список продавцов иногда возвращает устаревшее/пустое avatar_url.
+  sellers=(sellersResult.data||[]).map(p=>p.user_id===OWNER_ID
+    ? {...OWNER_FALLBACK,...p,...ownerProfile,avatar_url:ownerProfile.avatar_url||p.avatar_url||OWNER_FALLBACK.avatar_url}
+    : p);
+  awards=(awardsResult.data||[]).map(x=>({...x,badge_type:String(x.badge_type||'').trim().toLowerCase()}));
   roles=rolesResult.data||[];
   // Подгружаем профили всех обладателей значков отдельно от общего списка продавцов.
   const teamIds=[...new Set([...awards.map(x=>x.user_id),...roles.filter(x=>x.role==='moderator').map(x=>x.user_id)])]
@@ -133,7 +137,14 @@ async function load(){
   if(teamIds.length){
    teamProfilesResult=await safeQuery('Профили команды',db.from('seller_profiles')
     .select('user_id,seller_nickname,avatar_url,description').in('user_id',teamIds));
-   if(teamProfilesResult.data?.length)sellers.push(...teamProfilesResult.data);
+   if(teamProfilesResult.data?.length){
+    const fetchedProfiles=teamProfilesResult.data;
+    for(const profile of fetchedProfiles){
+     const existingIndex=sellers.findIndex(p=>p.user_id===profile.user_id);
+     if(existingIndex===-1)sellers.push(profile);
+     else sellers[existingIndex]={...sellers[existingIndex],...profile,avatar_url:profile.avatar_url||sellers[existingIndex].avatar_url||''};
+    }
+   }
   }
   if(!sellers.some(p=>p.user_id===OWNER_ID))sellers.unshift(ownerProfile);
   if(!sellers.length)sellers=[OWNER_FALLBACK];

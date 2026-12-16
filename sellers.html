@@ -20,6 +20,7 @@ const SUPABASE_URL="https://xkyjsrsijebtvdwvlval.supabase.co";
 const SUPABASE_KEY="sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const OWNER_ID="359cd4a3-933f-4535-a088-9f110ed47f1f";
+const OWNER_FALLBACK={user_id:OWNER_ID,seller_nickname:"@RBSHOP",avatar_url:"https://xkyjsrsijebtvdwvlval.supabase.co/storage/v1/object/public/profile-avatars/359cd4a3-933f-4535-a088-9f110ed47f1f/avatar.png?v=1797360423052",description:"Создатель проекта RBSHOP"};
 const results=document.getElementById('results'),search=document.getElementById('search'),count=document.getElementById('count');
 const searchPanel=document.getElementById('searchPanel'),teamIntro=document.getElementById('teamIntro');
 const sellersTab=document.getElementById('sellersTab'),teamTab=document.getElementById('teamTab');
@@ -33,7 +34,7 @@ function makeCard(p,teamBadges=[],isOwner=false){
  if(isOwner){const check=document.createElement('span');check.className='verified-check';check.textContent='✓';check.title='Подтверждённый создатель RBSHOP';name.append(check)}
  const desc=document.createElement('div');desc.className='roblox';desc.textContent=isOwner?'Создатель проекта RBSHOP':(p.description||'Участник RBSHOP');
  info.append(name,desc);
- if(isOwner){const badges=document.createElement('div');badges.className='team-badges';const b=document.createElement('span');b.className='team-badge';b.style.color='#60a5fa';b.textContent='✓ Создатель';badges.append(b);info.append(badges)}
+ if(isOwner){const badges=document.createElement('div');badges.className='team-badges';const b=document.createElement('span');b.className='team-badge';b.style.color='#60a5fa';b.textContent='✓ Создатель';badges.append(b);const verified=document.createElement('span');verified.className='team-badge';verified.style.color='#60a5fa';verified.textContent='☑ Верифицирован';badges.append(verified);info.append(badges)}
  else if(teamBadges.length){const badges=document.createElement('div');badges.className='team-badges';teamBadges.forEach(type=>{const data=badgeInfo[type];if(!data)return;const b=document.createElement('span');b.className='team-badge';b.style.color=data.color;b.textContent=data.icon+' '+data.label;badges.append(b)});info.append(badges)}
  else{const badge=document.createElement('span');badge.className='badge';badge.textContent='✦ ПРОФИЛЬ RBSHOP';info.append(badge)}
  const arrow=document.createElement('span');arrow.className='arrow';arrow.textContent='›';a.append(img,info,arrow);return a;
@@ -41,7 +42,7 @@ function makeCard(p,teamBadges=[],isOwner=false){
 function getTeam(){
  const map=new Map();
  for(const p of sellers){const types=new Set();for(const x of awards)if(x.user_id===p.user_id&&badgeInfo[x.badge_type])types.add(x.badge_type);for(const x of roles)if(x.user_id===p.user_id&&x.role==='moderator')types.add('moderator');if(types.size)map.set(p.user_id,{profile:p,badges:[...types]});}
- const owner=sellers.find(p=>p.user_id===OWNER_ID)||ownerProfile||{user_id:OWNER_ID,seller_nickname:'@RBSHOP',description:'Создатель проекта'};
+ const owner=sellers.find(p=>p.user_id===OWNER_ID)||ownerProfile||OWNER_FALLBACK;
  const rest=[...map.entries()].filter(([id])=>id!==OWNER_ID).map(([,v])=>v).sort((a,b)=>(a.profile.seller_nickname||'').localeCompare(b.profile.seller_nickname||'', 'ru'));
  return [{profile:owner,badges:[],owner:true},...rest];
 }
@@ -73,15 +74,13 @@ async function load(){
   // Загружаем запросы последовательно: профиль создателя не должен зависеть
   // от общего списка продавцов или таблиц значков/ролей.
   const ownerResult=await safeQuery('Профиль создателя',db.from('seller_profiles').select('user_id,seller_nickname,avatar_url,description').eq('user_id',OWNER_ID).maybeSingle());
-  ownerProfile=ownerResult.data||null;
+  ownerProfile=ownerResult.data||OWNER_FALLBACK;
 
   const sellersResult=await safeQuery('Список продавцов',db.from('seller_profiles').select('user_id,seller_nickname,avatar_url,description').order('seller_nickname',{ascending:true}).limit(500));
   sellers=sellersResult.data||[];
-  if(ownerProfile&&!sellers.some(p=>p.user_id===OWNER_ID))sellers.unshift(ownerProfile);
+  if(!sellers.some(p=>p.user_id===OWNER_ID))sellers.unshift(ownerProfile||OWNER_FALLBACK);
 
-  if(!ownerProfile&&!sellers.length){
-   throw new Error('Не удалось получить профиль создателя. '+(ownerResult.error?.message||sellersResult.error?.message||'Проверь доступность Supabase.'));
-  }
+  if(!sellers.length)sellers=[OWNER_FALLBACK];
 
   // Значки и роли загружаются отдельно. Их ошибка не скрывает профили и аватары.
   const awardsResult=await safeQuery('Значки команды',db.from('user_badge_awards').select('user_id,badge_type').in('badge_type',['friend','beta']).limit(1000));
@@ -99,8 +98,8 @@ async function load(){
  }catch(error){
   console.error('RBSHOP community load error:',error);
   // Даже если список продавцов недоступен, показываем известный профиль создателя.
-  if(ownerProfile){
-   sellers=[ownerProfile];awards=[];roles=[];render();
+  if(ownerProfile||OWNER_FALLBACK){
+   sellers=[ownerProfile||OWNER_FALLBACK];awards=[];roles=[];render();
    count.textContent='Показан профиль создателя; список продавцов временно недоступен.';
    return;
   }

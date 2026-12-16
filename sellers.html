@@ -53,7 +53,7 @@ function render(){
   team.forEach(x=>results.append(makeCard(x.profile,x.badges,!!x.owner)));
   return;
  }
- const q=search.value.trim().toLocaleLowerCase();const list=q?sellers.filter(p=>[p.seller_nickname,p.description].some(v=>(v||'').toLocaleLowerCase().includes(q))):(sellers.filter(p=>p.user_id===OWNER_ID).length?sellers.filter(p=>p.user_id===OWNER_ID):sellers.filter(p=>(p.seller_nickname||'').trim().replace(/^@+/,'').toLocaleLowerCase()==='rbshop'));
+ const q=search.value.trim().toLocaleLowerCase();const list=q?sellers.filter(p=>[p.seller_nickname,p.description].some(v=>(v||'').toLocaleLowerCase().includes(q))):[sellers.find(p=>p.user_id===OWNER_ID)||OWNER_FALLBACK];
  count.textContent=q?`Найдено продавцов: ${list.length}`:'Официальный продавец RBSHOP';
  if(!list.length){const box=document.createElement('div');box.className='empty';box.style.gridColumn='1/-1';const strong=document.createElement('strong');strong.textContent=q?'Ничего не найдено':'Официальный профиль не найден';box.append(strong,document.createTextNode(q?'Попробуй изменить поисковый запрос.':'Проверь, что профиль @RBSHOP существует в базе продавцов.'));results.append(box);return;}
  list.forEach(p=>results.append(makeCard(p,[],p.user_id===OWNER_ID)));

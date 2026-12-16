@@ -1,0 +1,44 @@
+name: Export TTD units
+on:
+  push:
+    paths:
+      - ".github/workflows/export-ttd.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/export-ttd.mjs
+      - name: Save JSON export to repository
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const content = fs.readFileSync('data/ttd-units.json');
+            let sha;
+            try {
+              const current = await github.rest.repos.getContent({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                path: 'data/ttd-units.json'
+              });
+              sha = current.data.sha;
+            } catch (e) {
+              if (e.status !== 404) throw e;
+            }
+            await github.rest.repos.createOrUpdateFileContents({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              path: 'data/ttd-units.json',
+              message: 'Update exported TTD unit catalog',
+              content: content.toString('base64'),
+              ...(sha ? { sha } : {})
+            });

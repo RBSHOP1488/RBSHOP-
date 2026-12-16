@@ -1264,7 +1264,7 @@ async function loadUnits() {
 
 // ПЕРЕКЛЮЧЕНИЕ МЕЖДУ TTD И LEGACY TTD
 document.querySelectorAll(".game-tab").forEach(button => {
-  button.addEventListener("click", () => {
+  button.addEventListener("click", async () => {
     activeGame = button.dataset.game;
 
     document.querySelectorAll(".game-tab").forEach(tab => {

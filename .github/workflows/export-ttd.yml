@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - ".github/workflows/export-ttd.yml"
+      - "scripts/export-ttd.mjs"
   workflow_dispatch:
 permissions:
   contents: write

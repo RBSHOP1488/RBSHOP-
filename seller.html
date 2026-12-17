@@ -9,7 +9,7 @@
 </style></head>
 <body><main class="wrap">
 <div class="brand">RB<span>SHOP</span> / SELLER</div><p>Кабинет продавца · только каталог TTD</p>
-<section class="card" id="loginCard"><h2>Вход в аккаунт</h2><label>Email</label><input id="email" type="email" autocomplete="username"><label>Пароль</label><input id="password" type="password" autocomplete="current-password"><button id="loginBtn">Войти</button><div class="status" id="loginStatus"></div></section>
+<section class="card" id="loginCard"><h2>Вход в аккаунт</h2><p>Сначала войди в свой аккаунт RBSHOP через страницу аккаунта. После входа вернись сюда — кабинет откроется автоматически.</p><a href="account.html"><button type="button">Перейти ко входу в аккаунт</button></a><div class="status" id="loginStatus"></div></section>
 <section class="card hidden" id="sellerPanel"><h2>＋ Выставить юнит на продажу</h2><p>Заявка сначала поступит администратору. После одобрения юнит появится в общем каталоге TTD. Публикация в LEGACY TTD невозможна.</p>
 <label>Название юнита *</label><input id="unitName" maxlength="100" placeholder="Название">
 <label>Редкость *</label><input id="rarity" maxlength="50" placeholder="Например, Exclusive">
@@ -26,8 +26,8 @@ const SUPABASE_KEY="sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 async function init(){
- const {data:{user}}=await db.auth.getUser();
- if(!user){$("loginCard").classList.remove("hidden");$("sellerPanel").classList.add("hidden");$("mySubmissions").classList.add("hidden");return}
+ const {data:{session}}=await db.auth.getSession();
+ if(!session?.user){$("loginCard").classList.remove("hidden");$("sellerPanel").classList.add("hidden");$("mySubmissions").classList.add("hidden");return}
  $("loginCard").classList.add("hidden");$("sellerPanel").classList.remove("hidden");$("mySubmissions").classList.remove("hidden");await loadMine();
 }
 async function loadMine(){
@@ -37,11 +37,9 @@ async function loadMine(){
  box.innerHTML="";if(!data?.length){box.textContent="У тебя пока нет заявок.";return}
  data.forEach(s=>{const d=document.createElement("div");d.className="item";const b=document.createElement("b");b.textContent=s.name+" — "+s.rarity;const p=document.createElement("p");p.textContent="Цена: "+s.price_uah+" ₴ · Статус: "+({pending:"На проверке",approved:"Одобрено",rejected:"Отклонено"}[s.status]||s.status);if(s.admin_note)p.textContent+=" · Комментарий: "+s.admin_note;d.append(b,p);box.append(d)});
 }
-$("loginBtn").onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("loginStatus").textContent=error?"Ошибка входа: "+error.message:"";if(!error)await init()};
-$("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};
 $("submitBtn").onclick=async()=>{
- const {data:{user}}=await db.auth.getUser();if(!user){$("submitStatus").textContent="Войди в аккаунт.";return}
+ const {data:{session}}=await db.auth.getSession();const user=session?.user;if(!user){$("submitStatus").textContent="Сначала войди через страницу аккаунта RBSHOP.";return}
  const name=$("unitName").value.trim(),rarity=$("rarity").value.trim(),price=Number($("price").value),image=$("imageUrl").value.trim();
  if(!name||!rarity||!Number.isFinite(price)||price<=0){$("submitStatus").textContent="Заполни название, редкость и корректную цену.";return}
  if(image&&!/^https?:\/\//i.test(image)){$("submitStatus").textContent="Ссылка на изображение должна начинаться с http:// или https://";return}

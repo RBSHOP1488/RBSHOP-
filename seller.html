@@ -28,9 +28,6 @@ const $=id=>document.getElementById(id);
 async function init(){
  const {data:{user}}=await db.auth.getUser();
  if(!user){$("loginCard").classList.remove("hidden");$("sellerPanel").classList.add("hidden");$("mySubmissions").classList.add("hidden");return}
- const {data:badge,error}=await db.from("user_badge_awards").select("id").eq("user_id",user.id).eq("badge_type","seller").limit(1);
- if(error){$("loginStatus").textContent="Ошибка проверки статуса продавца: "+error.message;return}
- if(!badge?.length){$("loginCard").classList.add("hidden");$("sellerPanel").classList.add("hidden");$("mySubmissions").classList.add("hidden");alert("Доступ только для пользователей со значком «Продавец». Обратись к администратору RBSHOP.");return}
  $("loginCard").classList.add("hidden");$("sellerPanel").classList.remove("hidden");$("mySubmissions").classList.remove("hidden");await loadMine();
 }
 async function loadMine(){

@@ -384,7 +384,7 @@ $("autoImportUnitsBtn").onclick=async()=>{
 
 async function loadOrders(){
  $("orders").innerHTML='<div class="empty">Загрузка заявок...</div>';
- const {data,error}=await db.from("orders").select("id,roblox_username,items,status,created_at").order("created_at",{ascending:false});
+ const {data,error}=await db.from("orders").select("id,roblox_username,items,status,created_at,order_type,procurement_note,supplier_name,supplier_cost").order("created_at",{ascending:false});
  if(error){$("orders").textContent="Ошибка загрузки: "+error.message;return}
  allOrders=data||[];$("statOrders").textContent=allOrders.length;
  const ids=[...new Set(allOrders.flatMap(o=>(Array.isArray(o.items)?o.items:[]).map(i=>String(i.unit_id))))];
@@ -396,18 +396,29 @@ async function loadOrders(){
   const head=document.createElement("div");head.className="order-head";
   const who=document.createElement("b");who.textContent="Заявка: "+(o.roblox_username||"Без имени");
   const date=document.createElement("span");date.className="muted";date.textContent=new Date(o.created_at).toLocaleString("ru-RU");head.append(who,date);
-  const items=document.createElement("div");items.className="order-items";items.textContent=(Array.isArray(o.items)?o.items:[]).map(i=>(names[String(i.unit_id)]||"Юнит "+i.unit_id)+" × "+i.quantity).join("\n")||"Состав заявки не указан";
+  const kind=document.createElement("div");kind.className="meta";kind.textContent=o.order_type==="preorder"?"📦 ПРЕДЗАКАЗ":"🛒 Обычный заказ";
+  const items=document.createElement("div");items.className="order-items";items.textContent=(Array.isArray(o.items)?o.items:[]).map(i=>(names[String(i.unit_id)]||"Юнит "+i.unit_id)+" × "+i.quantity+(i.order_type==="preorder"?" · ПРЕДЗАКАЗ":"")).join("\n")||"Состав заявки не указан";
   const row=document.createElement("div");row.className="toolbar";const sel=document.createElement("select");
-  const labels={new:"Новая",processing:"В обработке",completed:"Завершена",cancelled:"Отменена"};
+  const labels={new:"Новая заявка",awaiting_payment:"Ожидает оплаты",paid:"Оплачена",purchasing:"Закупка у поставщика",ready:"Готова к выдаче",processing:"В обработке (старый статус)",completed:"Выполнена",cancelled:"Отменена",refunded:"Возврат"};
   Object.entries(labels).forEach(([v,t])=>{const op=document.createElement("option");op.value=v;op.textContent=t;sel.appendChild(op)});sel.value=o.status||"new";
-  const save=document.createElement("button");save.textContent="Сохранить статус";save.onclick=()=>updateOrder(o.id,sel.value,save);row.append(sel,save);
-  card.append(head,items,row);box.appendChild(card);
+  const supplier=document.createElement("input");supplier.placeholder="Поставщик";supplier.value=o.supplier_name||"";
+  const cost=document.createElement("input");cost.type="number";cost.min="0";cost.step="0.01";cost.placeholder="Закупка, ₴";cost.value=o.supplier_cost??"";
+  const note=document.createElement("textarea");note.placeholder="Заметка по закупке / выдаче";note.value=o.procurement_note||"";note.style.minHeight="64px";
+  const save=document.createElement("button");save.textContent="Сохранить заказ";save.onclick=()=>updateOrder(o.id,sel.value,save,{supplier_name:supplier.value.trim()||null,supplier_cost:cost.value===""?null:Number(cost.value),procurement_note:note.value.trim()||null});
+  card.append(head,kind,items,supplier,cost,note,row,save);box.appendChild(card);
  });
 }
-async function updateOrder(id,newStatus,button){
- button.disabled=true;const updateData={status:newStatus,completed_at:newStatus==="completed"?new Date().toISOString():null};
+async function updateOrder(id,newStatus,button,extra={}){
+ button.disabled=true;
+ const updateData={...extra,status:newStatus};
+ if(newStatus==="completed")updateData.completed_at=new Date().toISOString();
+ if(newStatus==="paid" && !allOrders.find(o=>String(o.id)===String(id))?.paid_at)updateData.paid_at=new Date().toISOString();
+ if(newStatus!=="completed")updateData.completed_at=null;
  const {error}=await db.from("orders").update(updateData).eq("id",id);
- button.disabled=false;if(error){say("Ошибка изменения статуса: "+error.message);return}say("Статус заявки обновлён.");await loadOrders();
+ button.disabled=false;
+ if(error){say("Ошибка изменения заказа: "+error.message);return}
+ say("Заказ сохранён. Статус оплаты меняется вручную только после фактического подтверждения поступления денег.");
+ await loadOrders();
 }
 $("refreshOrders").onclick=loadOrders;$("refreshAll").onclick=async()=>{await Promise.all([loadUnits(),loadOrders()]);say("Данные обновлены.")};
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();$("panel").style.display="none";$("login").style.display="block";$("loginStatus").textContent="Ты вышел из аккаунта."};

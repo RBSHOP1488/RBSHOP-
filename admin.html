@@ -223,7 +223,7 @@ async function checkAdmin(){
  if(!user){$("login").style.display="block";$("panel").style.display="none";return}
  const {data,error}=await db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle();
  if(error||!data){$("loginStatus").textContent="У этого аккаунта нет прав администратора.";await db.auth.signOut();return}
- $("login").style.display="none";$("panel").style.display="block";await Promise.all([loadUnits(),loadOrders(),loadCatalogFilters()]);
+ $("login").style.display="none";$("panel").style.display="block";await Promise.all([loadUnits(),loadOrders(),loadCatalogFilters(),loadSellerSubmissions()]);
 }
 $("loginBtn").onclick=async()=>{ $("loginStatus").textContent="Выполняется вход...";const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){$("loginStatus").textContent="Ошибка входа: "+error.message;return}await checkAdmin() };
 $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});

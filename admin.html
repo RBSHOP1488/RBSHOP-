@@ -135,6 +135,14 @@ button:disabled:hover{transform:none;filter:none}
         </section>
       </div>
     </div>
+
+<section class="card section" id="sellerSubmissionsCard">
+  <h2>🏪 Заявки продавцов TTD</h2>
+  <p class="muted">Одобренные юниты публикуются только в TTD. LEGACY не затрагивается.</p>
+  <button class="secondary" id="refreshSellerSubmissions" type="button">Обновить заявки продавцов</button>
+  <div id="sellerSubmissions" style="margin-top:14px"><div class="empty">Загрузка...</div></div>
+</section>
+
     <section class="card section">
   <h2>🏅 Управление значками</h2>
 
@@ -532,6 +540,42 @@ async function moderationAction(action){
 $("banUserBtn").onclick=()=>moderationAction("ban");
 $("unbanUserBtn").onclick=()=>moderationAction("unban");
 $("deleteUserBtn").onclick=()=>moderationAction("delete");
+
+// ===== ЗАЯВКИ ПРОДАВЦОВ TTD =====
+async function loadSellerSubmissions(){
+ const box=$("sellerSubmissions");box.innerHTML='<div class="empty">Загрузка заявок...</div>';
+ const {data,error}=await db.from("seller_unit_submissions").select("id,seller_id,name,rarity,description,image_url,price_uah,status,admin_note,created_at").order("created_at",{ascending:false});
+ if(error){box.innerHTML='<div class="empty">Ошибка: '+error.message+'</div>';return}
+ box.innerHTML="";const rows=data||[];
+ if(!rows.length){box.innerHTML='<div class="empty">Заявок пока нет.</div>';return}
+ rows.forEach(s=>{
+  const card=document.createElement("div");card.className="order";
+  const title=document.createElement("b");title.textContent=s.name+" — "+s.rarity;
+  const meta=document.createElement("div");meta.className="meta";meta.textContent="Статус: "+s.status+" • Цена: "+s.price_uah+" ₴ • Продавец: "+s.seller_id+" • "+new Date(s.created_at).toLocaleString("ru-RU");
+  const desc=document.createElement("p");desc.className="muted";desc.textContent=s.description||"Без описания";
+  const img=document.createElement("p");img.className="muted";img.textContent=s.image_url||"Без изображения";
+  const note=document.createElement("textarea");note.placeholder="Комментарий администратора";note.value=s.admin_note||"";
+  const actions=document.createElement("div");actions.className="form-buttons";
+  if(s.status==="pending"){
+   const approve=document.createElement("button");approve.textContent="Одобрить и опубликовать";approve.onclick=()=>reviewSellerSubmission(s.id,"approve",note.value,approve);
+   const reject=document.createElement("button");reject.className="danger";reject.textContent="Отклонить";reject.onclick=()=>reviewSellerSubmission(s.id,"reject",note.value,reject);
+   actions.append(approve,reject);
+  }else{note.disabled=true;const state=document.createElement("span");state.className="muted";state.textContent="Заявка уже рассмотрена";actions.append(state)}
+  card.append(title,meta,desc,img,note,actions);box.appendChild(card);
+ });
+}
+async function reviewSellerSubmission(id,action,note,button){
+ if(action==="approve"&&!confirm("Опубликовать этот юнит в каталоге TTD?"))return;
+ if(action==="reject"&&!confirm("Отклонить заявку?"))return;
+ button.disabled=true;let result;
+ if(action==="approve") result=await db.rpc("approve_seller_submission",{submission_id:id});
+ else result=await db.from("seller_unit_submissions").update({status:"rejected",admin_note:note||null,reviewed_at:new Date().toISOString()}).eq("id",id).eq("status","pending");
+ button.disabled=false;
+ if(result.error){say("Ошибка обработки заявки: "+result.error.message);return}
+ if(action==="approve"&&note.trim()) await db.from("seller_unit_submissions").update({admin_note:note.trim()}).eq("id",id);
+ say(action==="approve"?"Юнит опубликован в TTD.":"Заявка отклонена.");await loadSellerSubmissions();await loadUnits();
+}
+$("refreshSellerSubmissions").onclick=loadSellerSubmissions;
 
 checkAdmin();
 </script>

@@ -384,7 +384,7 @@ $("autoImportUnitsBtn").onclick=async()=>{
 
 async function loadOrders(){
  $("orders").innerHTML='<div class="empty">Загрузка заявок...</div>';
- const {data,error}=await db.from("orders").select("id,roblox_username,items,status,created_at,order_type,procurement_note,supplier_name,supplier_cost").order("created_at",{ascending:false});
+ const {data,error}=await db.from("orders").select("id,roblox_username,items,status,created_at,order_type,procurement_note,supplier_name,supplier_cost,paid_at").order("created_at",{ascending:false});
  if(error){$("orders").textContent="Ошибка загрузки: "+error.message;return}
  allOrders=data||[];$("statOrders").textContent=allOrders.length;
  const ids=[...new Set(allOrders.flatMap(o=>(Array.isArray(o.items)?o.items:[]).map(i=>String(i.unit_id))))];

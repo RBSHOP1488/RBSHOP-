@@ -1339,8 +1339,7 @@ document.getElementById("submitOrder").onclick = async () => {
         order_type: orderItems.some(item => {
           const unit = units.find(u => String(u.id) === String(item.unit_id));
           return unit?.availability === false;
-        }) ? "preorder" : "regular",
-        status: "awaiting_payment"
+        }) ? "preorder" : "regular"
       }])
       .select("id")
       .single();

@@ -1018,10 +1018,12 @@ function saveCart() {
 }
 
 function addToCart(id) {
-  const unit = units.find(u => u.id === id);
-
-  if (!unit || unit.availability === false) return;
-
+  const unit = units.find(u => String(u.id) === String(id));
+  if (!unit) return;
+  if (unit.availability === false && !(Number(unit.price_uah) > 0)) {
+    alert("Для предзаказа сначала должна быть указана цена.");
+    return;
+  }
   cart[id] = (cart[id] || 0) + 1;
   saveCart();
 }
@@ -1068,7 +1070,7 @@ function updateCart() {
     name.textContent = unit.name;
     const price = document.createElement("div");
     price.className = "cart-item-price";
-    price.textContent = `${(Number(unit.price_uah)||0).toFixed(2)} грн за шт.`;
+    price.textContent = `${(Number(unit.price_uah)||0).toFixed(2)} грн за шт. · ${unit.availability === false ? 'Предзаказ' : 'В наличии'}`;
     info.append(name, price);
 
     const controls = document.createElement("div");
@@ -1222,8 +1224,10 @@ function render() {
     const availability = document.createElement("p");
     availability.className = "unit-availability";
 
-    if (unit.availability === false) {
-      availability.textContent = "✖ Нет в наличии";
+    const isPreorder = unit.availability === false;
+    const hasPrice = Number(unit.price_uah) > 0;
+    if (isPreorder) {
+      availability.textContent = hasPrice ? "📦 Доступен предзаказ" : "✖ Нет в наличии — цена не указана";
       availability.classList.add("unavailable");
     } else {
       availability.textContent = "✔ В наличии";
@@ -1231,10 +1235,8 @@ function render() {
 
     const addButton = document.createElement("button");
     addButton.className = "details";
-    addButton.textContent = unit.availability === false
-      ? "Нет в наличии"
-      : "🛒 В корзину";
-    addButton.disabled = unit.availability === false;
+    addButton.textContent = isPreorder ? (hasPrice ? "📦 Предзаказать" : "Нет в наличии") : "🛒 В корзину";
+    addButton.disabled = isPreorder && !hasPrice;
     addButton.onclick = () => addToCart(unit.id);
 
     card.append(image, name, rarity, prices, availability, addButton);
@@ -1330,7 +1332,15 @@ document.getElementById("submitOrder").onclick = async () => {
       .insert([{
         roblox_username: username,
         user_id: currentUser?.id || null,
-        items: orderItems
+        items: orderItems.map(item => {
+          const unit = units.find(u => String(u.id) === String(item.unit_id));
+          return {...item, order_type: unit?.availability === false ? "preorder" : "regular"};
+        }),
+        order_type: orderItems.some(item => {
+          const unit = units.find(u => String(u.id) === String(item.unit_id));
+          return unit?.availability === false;
+        }) ? "preorder" : "regular",
+        status: "awaiting_payment"
       }])
       .select("id")
       .single();

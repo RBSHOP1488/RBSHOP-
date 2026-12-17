@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0712"><title>RBSHOP — Кабинет продавца</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px;background:radial-gradient(ellipse at top,#321747,#090610 65%);color:#f8f3ff;font-family:Arial,sans-serif}.wrap{max-width:760px;margin:auto}.card{background:#171020;border:1px solid #49305e;border-radius:20px;padding:22px;margin:18px 0;box-shadow:0 15px 40px #0005}.brand{font-size:25px;font-weight:900}.brand span{color:#c084fc}p,.muted{color:#b9a9c9;font-size:13px;line-height:1.6}label{display:block;margin:13px 0 6px;color:#e9d5ff;font-size:13px}input,textarea{width:100%;padding:13px;border-radius:10px;border:1px solid #49305e;background:#0c0812;color:white;font:inherit}textarea{min-height:90px}button{padding:12px 17px;border:1px solid #d8b4fe66;border-radius:11px;background:linear-gradient(135deg,#9333ea,#a21caf);color:white;font-weight:800;cursor:pointer;margin-top:12px}button:disabled{opacity:.5}.hidden{display:none!important}.item{padding:14px;border:1px solid #49305e;border-radius:13px;margin:10px 0;background:#100b18}.status{white-space:pre-wrap;color:#d8b4fe;margin-top:12px}a{color:#d8b4fe}
+</style></head>
+<body><main class="wrap">
+<div class="brand">RB<span>SHOP</span> / SELLER</div><p>Кабинет продавца · только каталог TTD</p>
+<section class="card" id="loginCard"><h2>Вход в аккаунт</h2><label>Email</label><input id="email" type="email" autocomplete="username"><label>Пароль</label><input id="password" type="password" autocomplete="current-password"><button id="loginBtn">Войти</button><div class="status" id="loginStatus"></div></section>
+<section class="card hidden" id="sellerPanel"><h2>＋ Выставить юнит на продажу</h2><p>Заявка сначала поступит администратору. После одобрения юнит появится в общем каталоге TTD. Публикация в LEGACY TTD невозможна.</p>
+<label>Название юнита *</label><input id="unitName" maxlength="100" placeholder="Название">
+<label>Редкость *</label><input id="rarity" maxlength="50" placeholder="Например, Exclusive">
+<label>Описание</label><textarea id="description" maxlength="1000" placeholder="Описание юнита"></textarea>
+<label>Ссылка на изображение</label><input id="imageUrl" type="url" placeholder="https://...">
+<label>Цена в гривнах *</label><input id="price" type="number" min="1" step="0.01" placeholder="Например, 100">
+<button id="submitBtn">Отправить на проверку</button><button id="logoutBtn" style="background:#302039;margin-left:8px">Выйти</button><div class="status" id="submitStatus"></div>
+</section>
+<section class="card hidden" id="mySubmissions"><h2>Мои заявки</h2><div id="submissionList" class="muted">Загрузка...</div></section>
+</main>
+<script>
+const SUPABASE_URL="https://xkyjsrsijebtvdwvlval.supabase.co";
+const SUPABASE_KEY="sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+async function init(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){$("loginCard").classList.remove("hidden");$("sellerPanel").classList.add("hidden");$("mySubmissions").classList.add("hidden");return}
+ const {data:badge,error}=await db.from("user_badge_awards").select("id").eq("user_id",user.id).eq("badge_type","seller").limit(1);
+ if(error){$("loginStatus").textContent="Ошибка проверки статуса продавца: "+error.message;return}
+ if(!badge?.length){$("loginCard").classList.add("hidden");$("sellerPanel").classList.add("hidden");$("mySubmissions").classList.add("hidden");alert("Доступ только для пользователей со значком «Продавец». Обратись к администратору RBSHOP.");return}
+ $("loginCard").classList.add("hidden");$("sellerPanel").classList.remove("hidden");$("mySubmissions").classList.remove("hidden");await loadMine();
+}
+async function loadMine(){
+ const box=$("submissionList");box.textContent="Загрузка...";
+ const {data,error}=await db.from("seller_unit_submissions").select("name,rarity,price_uah,status,admin_note,created_at").order("created_at",{ascending:false});
+ if(error){box.textContent="Ошибка: "+error.message;return}
+ box.innerHTML="";if(!data?.length){box.textContent="У тебя пока нет заявок.";return}
+ data.forEach(s=>{const d=document.createElement("div");d.className="item";const b=document.createElement("b");b.textContent=s.name+" — "+s.rarity;const p=document.createElement("p");p.textContent="Цена: "+s.price_uah+" ₴ · Статус: "+({pending:"На проверке",approved:"Одобрено",rejected:"Отклонено"}[s.status]||s.status);if(s.admin_note)p.textContent+=" · Комментарий: "+s.admin_note;d.append(b,p);box.append(d)});
+}
+$("loginBtn").onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("loginStatus").textContent=error?"Ошибка входа: "+error.message:"";if(!error)await init()};
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});
+$("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};
+$("submitBtn").onclick=async()=>{
+ const {data:{user}}=await db.auth.getUser();if(!user){$("submitStatus").textContent="Войди в аккаунт.";return}
+ const name=$("unitName").value.trim(),rarity=$("rarity").value.trim(),price=Number($("price").value),image=$("imageUrl").value.trim();
+ if(!name||!rarity||!Number.isFinite(price)||price<=0){$("submitStatus").textContent="Заполни название, редкость и корректную цену.";return}
+ if(image&&!/^https?:\/\//i.test(image)){$("submitStatus").textContent="Ссылка на изображение должна начинаться с http:// или https://";return}
+ const btn=$("submitBtn");btn.disabled=true;btn.textContent="Отправка...";
+ const {error}=await db.from("seller_unit_submissions").insert({seller_id:user.id,name,rarity,description:$("description").value.trim()||null,image_url:image||null,price_uah:price});
+ btn.disabled=false;btn.textContent="Отправить на проверку";
+ if(error){$("submitStatus").textContent="Ошибка: "+error.message;return}
+ $("submitStatus").textContent="Заявка отправлена администратору на проверку.";
+ ["unitName","rarity","description","imageUrl","price"].forEach(id=>$(id).value="");await loadMine();
+};
+init();
+</script></body></html>

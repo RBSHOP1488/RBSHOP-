@@ -25,11 +25,30 @@ const SUPABASE_URL="https://xkyjsrsijebtvdwvlval.supabase.co";
 const SUPABASE_KEY="sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-async function init(){
- const {data:{session}}=await db.auth.getSession();
- if(!session?.user){$("loginCard").classList.remove("hidden");$("sellerPanel").classList.add("hidden");$("mySubmissions").classList.add("hidden");return}
- $("loginCard").classList.add("hidden");$("sellerPanel").classList.remove("hidden");$("mySubmissions").classList.remove("hidden");await loadMine();
+let sellerUser=null;
+function showSeller(user){
+ sellerUser=user||null;
+ $("loginCard").classList.toggle("hidden",!!sellerUser);
+ $("sellerPanel").classList.toggle("hidden",!sellerUser);
+ $("mySubmissions").classList.toggle("hidden",!sellerUser);
+ if(sellerUser) loadMine();
 }
+async function init(){
+ $("loginStatus").textContent="Проверяю сохранённый вход...";
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error) throw error;
+  if(data.session?.user){showSeller(data.session.user);return}
+  showSeller(null);
+  $("loginStatus").textContent="Сначала войди через страницу аккаунта RBSHOP, затем вернись сюда.";
+ }catch(error){
+  $("loginStatus").textContent="Не удалось проверить вход: "+(error.message||"ошибка соединения")+". Открой страницу аккаунта и проверь, что вход выполнен.";
+ }
+}
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED") showSeller(session?.user||null);
+ if(event==="SIGNED_OUT") showSeller(null);
+});
 async function loadMine(){
  const box=$("submissionList");box.textContent="Загрузка...";
  const {data,error}=await db.from("seller_unit_submissions").select("name,rarity,price_uah,status,admin_note,created_at").order("created_at",{ascending:false});

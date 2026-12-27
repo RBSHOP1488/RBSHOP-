@@ -107,6 +107,9 @@ button:disabled:hover{transform:none;filter:none}
           <div><label for="price_uah">Цена (₴)</label><input id="price_uah" type="number" min="0" step="0.01" placeholder="0"></div>
           <div><label for="price_rub">Цена (₽)</label><input id="price_rub" type="number" min="0" step="0.01" placeholder="0"></div>
           <div class="full"><label for="price_usd">Цена ($)</label><input id="price_usd" type="number" min="0" step="0.01" placeholder="0"></div>
+          <div><label for="old_price_uah">Старая цена (₴)</label><input id="old_price_uah" type="number" min="0" step="0.01" placeholder="Необязательно"></div>
+          <div><label for="old_price_rub">Старая цена (₽)</label><input id="old_price_rub" type="number" min="0" step="0.01" placeholder="Необязательно"></div>
+          <div class="full"><label for="old_price_usd">Старая цена ($)</label><input id="old_price_usd" type="number" min="0" step="0.01" placeholder="Необязательно"></div>
         </div>
         <div class="form-buttons"><button id="saveBtn">Добавить юнита</button><button id="cancelEdit" class="secondary hidden">Отмена</button></div>
       </section>
@@ -195,12 +198,12 @@ const SUPABASE_KEY="sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 let editingId=null, allUnits=[], allOrders=[];
-const fields=["name","rarity","description","image","price_uah","price_rub","price_usd"];
+const fields=["name","rarity","description","image","price_uah","price_rub","price_usd","old_price_uah","old_price_rub","old_price_usd"];
 
 function say(message){$("status").textContent=message}
 function priceValue(id){const raw=$(id).value.trim();if(!raw)return null;const n=Number(raw);if(!Number.isFinite(n)||n<0)throw new Error("Цена должна быть неотрицательным числом.");return n}
 function resetForm(){editingId=null;fields.forEach(id=>$(id).value="");$("availability").value="true";$("formTitle").textContent="＋ Добавить юнита";$("saveBtn").textContent="Добавить юнита";$("cancelEdit").classList.add("hidden")}
-function startEdit(u){editingId=u.id;$("name").value=u.name||"";$("rarity").value=u.rarity||"";$("description").value=u.description||"";$("image").value=u.image_url||"";$("availability").value=String(!!u.availability);$("price_uah").value=u.price_uah??"";$("price_rub").value=u.price_rub??"";$("price_usd").value=u.price_usd??"";$("formTitle").textContent="✎ Редактировать юнита";$("saveBtn").textContent="Сохранить изменения";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})}
+function startEdit(u){editingId=u.id;$("name").value=u.name||"";$("rarity").value=u.rarity||"";$("description").value=u.description||"";$("image").value=u.image_url||"";$("availability").value=String(!!u.availability);$("price_uah").value=u.price_uah??"";$("price_rub").value=u.price_rub??"";$("price_usd").value=u.price_usd??"";$("old_price_uah").value=u.old_price_uah??"";$("old_price_rub").value=u.old_price_rub??"";$("old_price_usd").value=u.old_price_usd??"";$("formTitle").textContent="✎ Редактировать юнита";$("saveBtn").textContent="Сохранить изменения";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})}
 
 async function checkAdmin(){
  const {data:{user}}=await db.auth.getUser();
@@ -245,8 +248,15 @@ $("saveBtn").onclick=async()=>{
  const name=$("name").value.trim(),rarity=$("rarity").value.trim();
  if(!name){say("Введи название юнита.");return}
  if(!rarity){say("Напиши редкость юнита.");return}
- let price_uah,price_rub,price_usd;try{price_uah=priceValue("price_uah");price_rub=priceValue("price_rub");price_usd=priceValue("price_usd")}catch(e){say(e.message);return}
- const record={name,rarity,description:$("description").value.trim(),image_url:$("image").value.trim()||null,availability:$("availability").value==="true",price_uah,price_rub,price_usd,game:"bloxfruits"};
+ let price_uah,price_rub,price_usd,old_price_uah,old_price_rub,old_price_usd;
+ try{
+  price_uah=priceValue("price_uah");price_rub=priceValue("price_rub");price_usd=priceValue("price_usd");
+  old_price_uah=priceValue("old_price_uah");old_price_rub=priceValue("old_price_rub");old_price_usd=priceValue("old_price_usd");
+  for(const [oldPrice,newPrice,label] of [[old_price_uah,price_uah,"₴"],[old_price_rub,price_rub,"₽"],[old_price_usd,price_usd,"$"]]){
+   if(oldPrice!==null && (newPrice===null || oldPrice<=newPrice)) throw new Error("Старая цена должна быть выше новой цены ("+label+").");
+  }
+ }catch(e){say(e.message);return}
+ const record={name,rarity,description:$("description").value.trim(),image_url:$("image").value.trim()||null,availability:$("availability").value==="true",price_uah,price_rub,price_usd,old_price_uah,old_price_rub,old_price_usd,game:"bloxfruits"};
  const btn=$("saveBtn");btn.disabled=true;btn.textContent="Сохранение...";
  const result=editingId?await db.from("units").update(record).eq("id",editingId):await db.from("units").insert([record]);
  btn.disabled=false;btn.textContent=editingId?"Сохранить изменения":"Добавить юнита";

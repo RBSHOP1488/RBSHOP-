@@ -848,7 +848,6 @@ header .menu-btn{display:inline-flex!important;align-items:center!important;just
 
   <div class="game-tabs">
     <button class="game-tab active" data-game="bloxfruits">Blox Fruits</button>
-    <button class="game-tab" data-game="gamepass">Gamepass</button>
   </div>
 
   <input
@@ -1130,11 +1129,10 @@ let activeFilter = "Все";
 let activeGame = "bloxfruits";
 let catalogFilterLabels=["Exclusive","Celestial","Ultimate"];
 const filtersBox=document.getElementById("catalogFilters");
-const bloxFruitsFiltersHTML='<button class="active" data-filter="Все">Все</button><button data-filter="Permanent">Permanent</button><button data-filter="Physical">Physical</button><button data-filter="Special">Special</button>';
-const gamepassFiltersHTML='<button class="active" data-filter="Все">Все</button><button data-filter="Gamepass">Gamepass</button>';
+const bloxFruitsFiltersHTML='<button class="active" data-filter="Все">Все</button><button data-filter="Permanent">Permanent</button><button data-filter="Physical">Physical</button><button data-filter="Special">Special</button><button data-filter="Gamepass">Gamepass</button>';
 
-async function showCatalogFilters(game){
-  filtersBox.innerHTML=game==="gamepass"?gamepassFiltersHTML:bloxFruitsFiltersHTML;
+async function showCatalogFilters(){
+  filtersBox.innerHTML=bloxFruitsFiltersHTML;
   activeFilter="Все";
   filtersBox.querySelectorAll("button").forEach(button=>button.classList.toggle("active",button.dataset.filter==="Все"));
 }
@@ -1149,7 +1147,7 @@ function render() {
   const result = units.filter(unit => {
     const unitGame = unit.game || "bloxfruits";
 
-    return unitGame === activeGame &&
+    return (unitGame === activeGame || (unitGame === "gamepass" && activeGame === "bloxfruits")) &&
       unit.name.toLowerCase().includes(query) &&
       (activeFilter === "Все" || String(unit.rarity||"").trim().toLowerCase() === activeFilter.trim().toLowerCase());
   });
@@ -1250,7 +1248,7 @@ async function loadUnits() {
   }
 
   units = data || [];
-  await showCatalogFilters(activeGame);
+  await showCatalogFilters();
   updateCart();
   render();
 }
@@ -1258,13 +1256,8 @@ async function loadUnits() {
 // КАТАЛОГ BLOX FRUITS
 document.querySelectorAll(".game-tab").forEach(button => {
   button.addEventListener("click", async () => {
-    activeGame = button.dataset.game;
-
-    document.querySelectorAll(".game-tab").forEach(tab => {
-      tab.classList.toggle("active", tab === button);
-    });
-
-    await showCatalogFilters(activeGame);
+    activeGame = "bloxfruits";
+    await showCatalogFilters();
     render();
   });
 });

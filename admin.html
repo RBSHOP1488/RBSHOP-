@@ -217,7 +217,7 @@ $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").cl
 
 async function loadUnits(){
  $("units").innerHTML='<div class="empty">Загрузка...</div>';
- const {data,error}=await db.from("units").select("id,name,rarity,description,image_url,availability,price_uah,price_rub,price_usd,game").order("created_at",{ascending:false});
+ const {data,error}=await db.from("units").select("id,name,rarity,description,image_url,availability,price_uah,price_rub,price_usd,old_price_uah,old_price_rub,old_price_usd,game").order("created_at",{ascending:false});
  if(error){$("units").textContent="Ошибка загрузки: "+error.message;return}
  allUnits=data||[];renderUnits();$("statUnits").textContent=allUnits.length;$("statAvailable").textContent=allUnits.filter(u=>u.availability).length;
 }

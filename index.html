@@ -1129,16 +1129,10 @@ let activeFilter = "Все";
 let activeGame = "bloxfruits";
 let catalogFilterLabels=["Exclusive","Celestial","Ultimate"];
 const filtersBox=document.getElementById("catalogFilters");
-const bloxFruitsFiltersHTML='<button class="active" data-filter="Все">Все</button><button data-filter="Mythic">Mythic</button><button data-filter="Godly">Godly</button><button data-filter="Legendary">Legendary</button>';
+const bloxFruitsFiltersHTML='<button class="active" data-filter="Все">Все</button><button data-filter="Permanent">Permanent</button><button data-filter="Physical">Physical</button><button data-filter="Special">Special</button>';
 
 async function showCatalogFilters(game){
-  if(game==="bloxfruits"){
-    filtersBox.innerHTML=bloxFruitsFiltersHTML;
-  }else{
-    const {data,error}=await supabaseClient.from("catalog_filters").select("label,position").eq("game","bloxfruits").order("position",{ascending:true});
-    if(!error && data && data.length) catalogFilterLabels=data.map(x=>x.label);
-    filtersBox.innerHTML='<button class="active" data-filter="Все">Все</button>'+catalogFilterLabels.map(label=>'<button data-filter="'+String(label).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'">'+String(label).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</button>').join("");
-  }
+  filtersBox.innerHTML=bloxFruitsFiltersHTML;
   activeFilter="Все";
   filtersBox.querySelectorAll("button").forEach(button=>button.classList.toggle("active",button.dataset.filter==="Все"));
 }

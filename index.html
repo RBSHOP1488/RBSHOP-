@@ -1133,7 +1133,7 @@ const bloxFruitsFiltersHTML='<button class="active" data-filter="Все">Все<
 
 async function showCatalogFilters(game){
   if(game==="bloxfruits"){
-    filtersBox.innerHTML=legacyFiltersHTML;
+    filtersBox.innerHTML=bloxFruitsFiltersHTML;
   }else{
     const {data,error}=await supabaseClient.from("catalog_filters").select("label,position").eq("game","bloxfruits").order("position",{ascending:true});
     if(!error && data && data.length) catalogFilterLabels=data.map(x=>x.label);

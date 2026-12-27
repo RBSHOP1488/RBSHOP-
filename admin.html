@@ -196,7 +196,7 @@ button:disabled:hover{transform:none;filter:none}
 <section class="card">
           <h2>Каталог юнитов</h2>
           <div class="toolbar"><input id="unitSearch" placeholder="Поиск по названию..."><select id="gameFilter"><option value="bloxfruits">Blox Fruits</option></select><select id="stockFilter"><option value="all">Любое наличие</option><option value="yes">В наличии</option><option value="no">Нет в наличии</option></select></div>
-          <div class="import-row"><input id="unitsImportFile" type="file" accept=".json,application/json"><button id="importUnitsBtn" type="button">Импортировать JSON в Blox Fruits</button></div><p class="import-note">Импорт добавляет только новые юниты с редкостью Exclusive, Celestial или Ultimate в Blox Fruits. архив не затрагивается. Цены пустые, наличие выключено.</p>
+          <div class="import-row"><button id="autoImportUnitsBtn" type="button" disabled title="Автоимпорт будет добавлен после подготовки каталога">Автоимпорт Blox Fruits — скоро</button><input id="unitsImportFile" type="file" accept=".json,application/json"><button id="importUnitsBtn" type="button">Импортировать JSON в Blox Fruits</button></div><p class="import-note">Импорт добавляет только новые юниты с редкостью Exclusive, Celestial или Ultimate в Blox Fruits. архив не затрагивается. Цены пустые, наличие выключено.</p>
           <div id="units"><div class="empty">Загрузка каталога...</div></div>
         </section>
 
@@ -329,7 +329,7 @@ $("saveBtn").onclick=async()=>{
  const result=editingId?await db.from("units").update(record).eq("id",editingId):await db.from("units").insert([record]);
  btn.disabled=false;btn.textContent=editingId?"Сохранить изменения":"Добавить юнита";
  if(result.error){say("Ошибка сохранения: "+result.error.message);return}
- say(editingId?"Изменения сохранены.":"Юнит добавлен в "+(activeGame==="legacy"?"LEGACY TTD":"TTD")+".");resetForm();await loadUnits();
+ say(editingId?"Изменения сохранены.":"Юнит добавлен в "+("Blox Fruits")+".");resetForm();await loadUnits();
 };
 async function deleteUnit(id){if(!confirm("Точно удалить этого юнита?"))return;const {error}=await db.from("units").delete().eq("id",id);if(error){say("Ошибка удаления: "+error.message);return}say("Юнит удалён.");await loadUnits()}
 
@@ -344,16 +344,16 @@ async function toggleAvailability(unit){
 
 async function importUnitRows(rows){
  if(!Array.isArray(rows)){say("В JSON должен быть массив юнитов [].");return}
- const allowedRarities=new Set(["exclusive","celestial","ultimate"]);
+ 
  const clean=rows.map(x=>({
    name:String(x.name||x.title||"").trim(),
    rarity:String(x.rarity||x.category||"").trim(),
    description:String(x.description||"").trim(),
    image_url:String(x.image_url||x.image||x.imageUrl||"").trim()||null,
    availability:false,price_uah:null,price_rub:null,price_usd:null,game:"bloxfruits"
- })).filter(x=>x.name&&allowedRarities.has(x.rarity.toLowerCase()));
- if(!clean.length){say("В файле нет юнитов с редкостью Exclusive, Celestial или Ultimate.");return}
- const existing=new Set(allUnits.filter(u=>(u.game||"ttd")==="bloxfruits").map(u=>(u.name||"").trim().toLowerCase()));
+ })).filter(x=>x.name);
+ if(!clean.length){say("В файле не найдено предметов с названием.");return}
+ const existing=new Set(allUnits.filter(u=>(u.game||"bloxfruits")==="bloxfruits").map(u=>(u.name||"").trim().toLowerCase()));
  const fresh=clean.filter(x=>!existing.has(x.name.toLowerCase()));
  const unique=[];const seen=new Set();
  for(const x of fresh){const k=x.name.toLowerCase();if(!seen.has(k)){seen.add(k);unique.push(x)}}
@@ -574,7 +574,7 @@ async function reviewSellerSubmission(id,action,note,button){
  button.disabled=false;
  if(result.error){say("Ошибка обработки заявки: "+result.error.message);return}
  if(action==="approve"&&note.trim()) await db.from("seller_unit_submissions").update({admin_note:note.trim()}).eq("id",id);
- say(action==="approve"?"Юнит опубликован в TTD.":"Заявка отклонена.");await loadSellerSubmissions();await loadUnits();
+ say(action==="approve"?"Предмет опубликован в Blox Fruits.":"Заявка отклонена.");await loadSellerSubmissions();await loadUnits();
 }
 $("refreshSellerSubmissions").onclick=loadSellerSubmissions;
 

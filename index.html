@@ -776,6 +776,122 @@ header .menu-btn{display:inline-flex!important;align-items:center!important;just
   header .account-link{max-width:31vw!important;padding:5px 6px!important;}
 }
 
+
+/* ===== RBSHOP MARKETPLACE: REFINED CONTROL SYSTEM ===== */
+:root{
+  --rb-accent:#a78bfa;
+  --rb-accent-strong:#8b5cf6;
+  --rb-control:#171421;
+  --rb-control-hover:#211a30;
+  --rb-stroke:rgba(196,181,253,.24);
+}
+.btn,.details,#openCart,.game-tab,.filters button,
+.account-link,.seller-directory-link,.menu-btn,
+.cart-qty-btn,.cart-remove,.cart-clear,.cart-close-bottom,
+.cart-close,#submitOrder{
+  font-family:inherit;
+  font-weight:750;
+  letter-spacing:.015em;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn{
+  border:1px solid rgba(221,214,254,.35)!important;
+  border-radius:12px!important;
+  background:linear-gradient(180deg,#8b5cf6,#6d45c5)!important;
+  box-shadow:0 5px 16px #0005,inset 0 1px #ffffff26!important;
+  font-size:13px!important;
+  letter-spacing:.04em!important;
+}
+.details{
+  min-height:46px!important;
+  border:1px solid rgba(196,181,253,.28)!important;
+  border-radius:11px!important;
+  background:linear-gradient(180deg,#282238,#1b1727)!important;
+  color:#eee8ff!important;
+  box-shadow:inset 0 1px #ffffff0c,0 4px 12px #0003!important;
+  font-size:12px!important;
+  letter-spacing:.025em!important;
+}
+.details:not(:disabled):hover{
+  background:linear-gradient(180deg,#49336d,#302242)!important;
+  border-color:#a78bfa!important;
+  box-shadow:0 6px 18px #0005,0 0 0 2px #a78bfa18!important;
+  transform:translateY(-1px)!important;
+}
+.details:disabled{
+  background:#211d29!important;
+  border-color:#393243!important;
+  color:#8e8799!important;
+  box-shadow:none!important;
+  cursor:not-allowed;
+}
+.game-tab{
+  min-height:52px!important;
+  border:1px solid var(--rb-stroke)!important;
+  border-radius:12px!important;
+  background:linear-gradient(180deg,#191522,#110e18)!important;
+  color:#c9bfd8!important;
+  box-shadow:inset 0 1px #ffffff08!important;
+  font-size:13px!important;
+  letter-spacing:.035em!important;
+}
+.game-tab:hover{border-color:#8b5cf6!important;background:#211a2d!important;box-shadow:0 5px 16px #0004!important}
+.game-tab.active{
+  color:#fff!important;
+  border-color:#9b7be8!important;
+  background:linear-gradient(180deg,#6844a7,#493078)!important;
+  box-shadow:inset 0 1px #ffffff22,0 5px 16px #0004!important;
+}
+.filters button{
+  min-height:38px;
+  padding:9px 15px!important;
+  border:1px solid #393044!important;
+  border-radius:9px!important;
+  background:#15121c!important;
+  color:#bcb2ca!important;
+  box-shadow:none!important;
+  font-size:11px!important;
+  letter-spacing:.035em;
+}
+.filters button:hover{background:#211a2b!important;border-color:#78619b!important;transform:translateY(-1px)!important}
+.filters button.active{
+  background:#392653!important;
+  border-color:#9270c5!important;
+  color:#f4edff!important;
+  box-shadow:inset 0 1px #ffffff12!important;
+}
+.account-link,.seller-directory-link,.menu-btn{
+  border-radius:11px!important;
+  box-shadow:0 4px 14px #0004!important;
+  transition:background .18s,border-color .18s,transform .18s!important;
+}
+.account-link{background:linear-gradient(180deg,#60418d,#422c67)!important;border-color:#9d80c8!important}
+.seller-directory-link{background:#191522!important;border-color:#59456f!important;color:#e6d9f5!important}
+.menu-btn{background:#191522!important;border-color:#59456f!important}
+.account-link:hover,.seller-directory-link:hover,.menu-btn:hover{transform:translateY(-1px)!important;filter:brightness(1.12)}
+#openCart{
+  border:1px solid #b69ae6!important;
+  border-radius:13px!important;
+  background:linear-gradient(180deg,#7650b1,#573888)!important;
+  box-shadow:0 8px 24px #0007,inset 0 1px #ffffff24!important;
+  font-size:14px!important;
+  letter-spacing:.015em!important;
+}
+#openCart:hover{filter:brightness(1.1);box-shadow:0 10px 26px #0008!important}
+#submitOrder{background:linear-gradient(180deg,#7650b1,#573888)!important;border:1px solid #b69ae6!important;box-shadow:0 5px 16px #0005!important}
+.cart-qty-btn{background:#332447!important;border-color:#765a98!important;border-radius:8px!important}
+.cart-remove{border-radius:8px!important}
+.cart-clear,.cart-close-bottom{border-radius:10px!important;background:#211b2a!important;border-color:#494052!important}
+.cart-close{background:#30233f!important;border-color:#755a91!important}
+button:focus-visible,a:focus-visible{outline:2px solid #c4b5fd!important;outline-offset:3px!important}
+button:active:not(:disabled){transform:translateY(1px)!important;filter:brightness(.96)}
+@media(max-width:700px){
+  .game-tab{min-height:47px!important;font-size:11px!important}
+  .filters button{min-height:36px;padding:8px 12px!important}
+  .details{min-height:43px!important;font-size:10px!important}
+  #openCart{min-height:49px!important}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>

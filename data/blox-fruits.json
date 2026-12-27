@@ -528,12 +528,6 @@
     "image_url": "https://production-gameflipusercontent.fingershock.com/us-east-1%3Afb734757-12d5-41e6-bcf8-7cea2582901c/f352abba-999e-4767-aec4-02c9e0076ca4/8adf97aa-ccfc-4843-863f-fa822e0092e2/640x640.webp"
   },
   {
-    "name": "Dark Blade",
-    "rarity": "Gamepass",
-    "description": "Unlocks the Dark Blade sword.",
-    "image_url": "https://cdn-offer-photos.zeusx.com/28ba5ad4-2cc9-4c0e-99a6-4e98febbcc28.jpg"
-  },
-  {
     "name": "Fruit Notifier",
     "rarity": "Gamepass",
     "description": "Notifies you when a fruit spawns in the server.",

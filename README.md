@@ -1,2 +1,1 @@
-# RBSHOP-
-Roblox shop game
+# RBSHOP — Blox Fruits Marketplace

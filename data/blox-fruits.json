@@ -1,0 +1,608 @@
+[
+  {
+    "name": "Rocket",
+    "rarity": "Permanent",
+    "description": "Permanent version of Rocket Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Rocket_Fruit.png"
+  },
+  {
+    "name": "Rocket",
+    "rarity": "Physical",
+    "description": "Physical version of Rocket Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Rocket_Fruit.png"
+  },
+  {
+    "name": "Spin",
+    "rarity": "Permanent",
+    "description": "Permanent version of Spin Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Spin_Fruit.png"
+  },
+  {
+    "name": "Spin",
+    "rarity": "Physical",
+    "description": "Physical version of Spin Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Spin_Fruit.png"
+  },
+  {
+    "name": "Blade",
+    "rarity": "Permanent",
+    "description": "Permanent version of Blade Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Blade_Fruit.png"
+  },
+  {
+    "name": "Blade",
+    "rarity": "Physical",
+    "description": "Physical version of Blade Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Blade_Fruit.png"
+  },
+  {
+    "name": "Spring",
+    "rarity": "Permanent",
+    "description": "Permanent version of Spring Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Spring_Fruit.png"
+  },
+  {
+    "name": "Spring",
+    "rarity": "Physical",
+    "description": "Physical version of Spring Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Spring_Fruit.png"
+  },
+  {
+    "name": "Bomb",
+    "rarity": "Permanent",
+    "description": "Permanent version of Bomb Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Bomb_Fruit.png"
+  },
+  {
+    "name": "Bomb",
+    "rarity": "Physical",
+    "description": "Physical version of Bomb Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Bomb_Fruit.png"
+  },
+  {
+    "name": "Smoke",
+    "rarity": "Permanent",
+    "description": "Permanent version of Smoke Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Smoke_Fruit.png"
+  },
+  {
+    "name": "Smoke",
+    "rarity": "Physical",
+    "description": "Physical version of Smoke Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Smoke_Fruit.png"
+  },
+  {
+    "name": "Spike",
+    "rarity": "Permanent",
+    "description": "Permanent version of Spike Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Spike_Fruit.png"
+  },
+  {
+    "name": "Spike",
+    "rarity": "Physical",
+    "description": "Physical version of Spike Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Spike_Fruit.png"
+  },
+  {
+    "name": "Flame",
+    "rarity": "Permanent",
+    "description": "Permanent version of Flame Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Flame_Fruit.png"
+  },
+  {
+    "name": "Flame",
+    "rarity": "Physical",
+    "description": "Physical version of Flame Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Flame_Fruit.png"
+  },
+  {
+    "name": "Ice",
+    "rarity": "Permanent",
+    "description": "Permanent version of Ice Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Ice_Fruit.png"
+  },
+  {
+    "name": "Ice",
+    "rarity": "Physical",
+    "description": "Physical version of Ice Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Ice_Fruit.png"
+  },
+  {
+    "name": "Sand",
+    "rarity": "Permanent",
+    "description": "Permanent version of Sand Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Sand_Fruit.png"
+  },
+  {
+    "name": "Sand",
+    "rarity": "Physical",
+    "description": "Physical version of Sand Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Sand_Fruit.png"
+  },
+  {
+    "name": "Dark",
+    "rarity": "Permanent",
+    "description": "Permanent version of Dark Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Dark_Fruit.png"
+  },
+  {
+    "name": "Dark",
+    "rarity": "Physical",
+    "description": "Physical version of Dark Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Dark_Fruit.png"
+  },
+  {
+    "name": "Eagle",
+    "rarity": "Permanent",
+    "description": "Permanent version of Eagle Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Eagle_Fruit.png"
+  },
+  {
+    "name": "Eagle",
+    "rarity": "Physical",
+    "description": "Physical version of Eagle Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Eagle_Fruit.png"
+  },
+  {
+    "name": "Diamond",
+    "rarity": "Permanent",
+    "description": "Permanent version of Diamond Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Diamond_Fruit.png"
+  },
+  {
+    "name": "Diamond",
+    "rarity": "Physical",
+    "description": "Physical version of Diamond Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Diamond_Fruit.png"
+  },
+  {
+    "name": "Light",
+    "rarity": "Permanent",
+    "description": "Permanent version of Light Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Light_Fruit.png"
+  },
+  {
+    "name": "Light",
+    "rarity": "Physical",
+    "description": "Physical version of Light Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Light_Fruit.png"
+  },
+  {
+    "name": "Rubber",
+    "rarity": "Permanent",
+    "description": "Permanent version of Rubber Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Rubber_Fruit.png"
+  },
+  {
+    "name": "Rubber",
+    "rarity": "Physical",
+    "description": "Physical version of Rubber Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Rubber_Fruit.png"
+  },
+  {
+    "name": "Ghost",
+    "rarity": "Permanent",
+    "description": "Permanent version of Ghost Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Ghost_Fruit.png"
+  },
+  {
+    "name": "Ghost",
+    "rarity": "Physical",
+    "description": "Physical version of Ghost Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Ghost_Fruit.png"
+  },
+  {
+    "name": "Magma",
+    "rarity": "Permanent",
+    "description": "Permanent version of Magma Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Magma_Fruit.png"
+  },
+  {
+    "name": "Magma",
+    "rarity": "Physical",
+    "description": "Physical version of Magma Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Magma_Fruit.png"
+  },
+  {
+    "name": "Quake",
+    "rarity": "Permanent",
+    "description": "Permanent version of Quake Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Quake_Fruit.png"
+  },
+  {
+    "name": "Quake",
+    "rarity": "Physical",
+    "description": "Physical version of Quake Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Quake_Fruit.png"
+  },
+  {
+    "name": "Buddha",
+    "rarity": "Permanent",
+    "description": "Permanent version of Buddha Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Buddha_Fruit.png"
+  },
+  {
+    "name": "Buddha",
+    "rarity": "Physical",
+    "description": "Physical version of Buddha Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Buddha_Fruit.png"
+  },
+  {
+    "name": "Love",
+    "rarity": "Permanent",
+    "description": "Permanent version of Love Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Love_Fruit.png"
+  },
+  {
+    "name": "Love",
+    "rarity": "Physical",
+    "description": "Physical version of Love Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Love_Fruit.png"
+  },
+  {
+    "name": "Creation",
+    "rarity": "Permanent",
+    "description": "Permanent version of Creation Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Creation_Fruit.png"
+  },
+  {
+    "name": "Creation",
+    "rarity": "Physical",
+    "description": "Physical version of Creation Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Creation_Fruit.png"
+  },
+  {
+    "name": "Spider",
+    "rarity": "Permanent",
+    "description": "Permanent version of Spider Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Spider_Fruit.png"
+  },
+  {
+    "name": "Spider",
+    "rarity": "Physical",
+    "description": "Physical version of Spider Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Spider_Fruit.png"
+  },
+  {
+    "name": "Sound",
+    "rarity": "Permanent",
+    "description": "Permanent version of Sound Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Sound_Fruit.png"
+  },
+  {
+    "name": "Sound",
+    "rarity": "Physical",
+    "description": "Physical version of Sound Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Sound_Fruit.png"
+  },
+  {
+    "name": "Phoenix",
+    "rarity": "Permanent",
+    "description": "Permanent version of Phoenix Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Phoenix_Fruit.png"
+  },
+  {
+    "name": "Phoenix",
+    "rarity": "Physical",
+    "description": "Physical version of Phoenix Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Phoenix_Fruit.png"
+  },
+  {
+    "name": "Portal",
+    "rarity": "Permanent",
+    "description": "Permanent version of Portal Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Portal_Fruit.png"
+  },
+  {
+    "name": "Portal",
+    "rarity": "Physical",
+    "description": "Physical version of Portal Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Portal_Fruit.png"
+  },
+  {
+    "name": "Lightning",
+    "rarity": "Permanent",
+    "description": "Permanent version of Lightning Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Lightning_Fruit.png"
+  },
+  {
+    "name": "Lightning",
+    "rarity": "Physical",
+    "description": "Physical version of Lightning Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Lightning_Fruit.png"
+  },
+  {
+    "name": "Pain",
+    "rarity": "Permanent",
+    "description": "Permanent version of Pain Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Pain_Fruit.png"
+  },
+  {
+    "name": "Pain",
+    "rarity": "Physical",
+    "description": "Physical version of Pain Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Pain_Fruit.png"
+  },
+  {
+    "name": "Blizzard",
+    "rarity": "Permanent",
+    "description": "Permanent version of Blizzard Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Blizzard_Fruit.png"
+  },
+  {
+    "name": "Blizzard",
+    "rarity": "Physical",
+    "description": "Physical version of Blizzard Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Blizzard_Fruit.png"
+  },
+  {
+    "name": "Gravity",
+    "rarity": "Permanent",
+    "description": "Permanent version of Gravity Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Gravity_Fruit.png"
+  },
+  {
+    "name": "Gravity",
+    "rarity": "Physical",
+    "description": "Physical version of Gravity Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Gravity_Fruit.png"
+  },
+  {
+    "name": "Mammoth",
+    "rarity": "Permanent",
+    "description": "Permanent version of Mammoth Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Mammoth_Fruit.png"
+  },
+  {
+    "name": "Mammoth",
+    "rarity": "Physical",
+    "description": "Physical version of Mammoth Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Mammoth_Fruit.png"
+  },
+  {
+    "name": "T-Rex",
+    "rarity": "Permanent",
+    "description": "Permanent version of T-Rex Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/T-Rex_Fruit.png"
+  },
+  {
+    "name": "T-Rex",
+    "rarity": "Physical",
+    "description": "Physical version of T-Rex Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/T-Rex_Fruit.png"
+  },
+  {
+    "name": "Dough",
+    "rarity": "Permanent",
+    "description": "Permanent version of Dough Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Dough_Fruit.png"
+  },
+  {
+    "name": "Dough",
+    "rarity": "Physical",
+    "description": "Physical version of Dough Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Dough_Fruit.png"
+  },
+  {
+    "name": "Shadow",
+    "rarity": "Permanent",
+    "description": "Permanent version of Shadow Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Shadow_Fruit.png"
+  },
+  {
+    "name": "Shadow",
+    "rarity": "Physical",
+    "description": "Physical version of Shadow Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Shadow_Fruit.png"
+  },
+  {
+    "name": "Gas",
+    "rarity": "Permanent",
+    "description": "Permanent version of Gas Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Gas_Fruit.png"
+  },
+  {
+    "name": "Gas",
+    "rarity": "Physical",
+    "description": "Physical version of Gas Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Gas_Fruit.png"
+  },
+  {
+    "name": "Spirit",
+    "rarity": "Permanent",
+    "description": "Permanent version of Spirit Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Spirit_Fruit.png"
+  },
+  {
+    "name": "Spirit",
+    "rarity": "Physical",
+    "description": "Physical version of Spirit Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Spirit_Fruit.png"
+  },
+  {
+    "name": "Tiger",
+    "rarity": "Permanent",
+    "description": "Permanent version of Tiger Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Tiger_Fruit.png"
+  },
+  {
+    "name": "Tiger",
+    "rarity": "Physical",
+    "description": "Physical version of Tiger Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Tiger_Fruit.png"
+  },
+  {
+    "name": "Yeti",
+    "rarity": "Permanent",
+    "description": "Permanent version of Yeti Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Yeti_Fruit.png"
+  },
+  {
+    "name": "Yeti",
+    "rarity": "Physical",
+    "description": "Physical version of Yeti Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Yeti_Fruit.png"
+  },
+  {
+    "name": "Magnet",
+    "rarity": "Permanent",
+    "description": "Permanent version of Magnet Fruit",
+    "image_url": "https://i.postimg.cc/2S7qNH21/latest-cb-20260905110645.webp"
+  },
+  {
+    "name": "Magnet",
+    "rarity": "Physical",
+    "description": "Physical version of Magnet Fruit",
+    "image_url": "https://i.postimg.cc/2S7qNH21/latest-cb-20260905110645.webp"
+  },
+  {
+    "name": "Venom",
+    "rarity": "Permanent",
+    "description": "Permanent version of Venom Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Venom_Fruit.png"
+  },
+  {
+    "name": "Venom",
+    "rarity": "Physical",
+    "description": "Physical version of Venom Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Venom_Fruit.png"
+  },
+  {
+    "name": "Control",
+    "rarity": "Permanent",
+    "description": "Permanent version of Control Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Control_Fruit.png"
+  },
+  {
+    "name": "Control",
+    "rarity": "Physical",
+    "description": "Physical version of Control Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Control_Fruit.png"
+  },
+  {
+    "name": "Kitsune",
+    "rarity": "Permanent",
+    "description": "Permanent version of Kitsune Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Kitsune_Fruit.png"
+  },
+  {
+    "name": "Kitsune",
+    "rarity": "Physical",
+    "description": "Physical version of Kitsune Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Kitsune_Fruit.png"
+  },
+  {
+    "name": "Dragon",
+    "rarity": "Permanent",
+    "description": "Permanent version of Dragon Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Dragon_East.png"
+  },
+  {
+    "name": "Dragon",
+    "rarity": "Physical",
+    "description": "Physical version of Dragon Fruit",
+    "image_url": "https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Dragon_East.png"
+  },
+  {
+    "name": "2x Boss Drops Chance",
+    "rarity": "Gamepass",
+    "description": "Doubles eligible boss item drop chance.",
+    "image_url": "https://storage.beee.pro/game_items/2818/GBGlhqJOP6aO8XOKs5LkDtUHAjpaUYRlRieBNozV.png"
+  },
+  {
+    "name": "Fast Boats",
+    "rarity": "Gamepass",
+    "description": "Unlocks the Miracle and Sentinel boats.",
+    "image_url": "https://production-gameflipusercontent.fingershock.com/us-east-1%3Afb734757-12d5-41e6-bcf8-7cea2582901c/58fb6823-0350-4597-bae2-b69127abacc2/a9c9204b-d81e-46e8-adcf-ec47f3a87476/640x640.webp"
+  },
+  {
+    "name": "2x Money",
+    "rarity": "Gamepass",
+    "description": "Doubles eligible Beli rewards from quests and enemies.",
+    "image_url": "https://cdn-offer-photos.zeusx.com/fd640a64-2e3c-4c1f-a8eb-ef9b9adbfb43.jpg"
+  },
+  {
+    "name": "2x Mastery",
+    "rarity": "Gamepass",
+    "description": "Doubles weapon and fighting-style mastery gained from enemies.",
+    "image_url": "https://production-gameflipusercontent.fingershock.com/us-east-1%3Afb734757-12d5-41e6-bcf8-7cea2582901c/f352abba-999e-4767-aec4-02c9e0076ca4/8adf97aa-ccfc-4843-863f-fa822e0092e2/640x640.webp"
+  },
+  {
+    "name": "Dark Blade",
+    "rarity": "Gamepass",
+    "description": "Unlocks the Dark Blade sword.",
+    "image_url": "https://cdn-offer-photos.zeusx.com/28ba5ad4-2cc9-4c0e-99a6-4e98febbcc28.jpg"
+  },
+  {
+    "name": "Fruit Notifier",
+    "rarity": "Gamepass",
+    "description": "Notifies you when a fruit spawns in the server.",
+    "image_url": "https://cdn-offer-photos.zeusx.com/b25f49e4-1f83-4670-89a7-073182c6c074.jpg"
+  },
+  {
+    "name": "+1 Fruit Storage",
+    "rarity": "Gamepass",
+    "description": "Adds one permanent extra storage slot for each fruit type.",
+    "image_url": "https://static.wikia.nocookie.net/roblox-blox-piece/images/6/6a/BadgeFruitStorage.png/revision/latest?cb=20241223150349"
+  },
+  {
+    "name": "5x Legendary Scrolls",
+    "rarity": "Gamepass",
+    "description": "Grants five Legendary Scrolls for weapon enchantments.",
+    "image_url": "https://www.game.guide/_next/image?q=75&url=%2Fimages%2Fblox-fruits%2F5x-legendary-scroll.webp&w=640"
+  },
+  {
+    "name": "3x Mythical Scrolls",
+    "rarity": "Gamepass",
+    "description": "Grants three Mythical Scrolls for weapon enchantments.",
+    "image_url": "https://www.game.guide/_next/image?q=75&url=%2Fimages%2Fblox-fruits%2F3x-mythical-scroll.webp&w=640"
+  },
+  {
+    "name": "Change Race",
+    "rarity": "Gamepass",
+    "description": "Randomly rerolls the character's race.",
+    "image_url": "https://static.wikia.nocookie.net/roblox-blox-piece/images/d/d7/ChangeRace.png/revision/latest?cb=20241223150419"
+  },
+  {
+    "name": "Stat Reset",
+    "rarity": "Gamepass",
+    "description": "Resets allocated character stats.",
+    "image_url": "https://static.wikia.nocookie.net/roblox-blox-piece/images/3/35/StatReset.png/revision/latest?cb=20241223150434"
+  },
+  {
+    "name": "Respawn Bosses",
+    "rarity": "Gamepass",
+    "description": "Respawns eligible bosses in the current server.",
+    "image_url": "https://static.wikia.nocookie.net/roblox-blox-piece/images/3/35/StatReset.png/revision/latest?cb=20241223150434"
+  },
+  {
+    "name": "Fruit Box",
+    "rarity": "Special",
+    "description": "DLC item; availability and redemption method should be confirmed before listing.",
+    "image_url": null
+  },
+  {
+    "name": "Super Fruit Box",
+    "rarity": "Special",
+    "description": "DLC item; availability and redemption method should be confirmed before listing.",
+    "image_url": null
+  },
+  {
+    "name": "Blessed Scroll",
+    "rarity": "Special",
+    "description": "Legacy/unobtainable scroll item; not marked as available.",
+    "image_url": null
+  },
+  {
+    "name": "Cursed Scroll",
+    "rarity": "Special",
+    "description": "Legacy/unobtainable scroll item; not marked as available.",
+    "image_url": null
+  },
+  {
+    "name": "Permanent Dragon Token",
+    "rarity": "Special",
+    "description": "Legacy special token; availability and trade eligibility must be confirmed.",
+    "image_url": null
+  }
+]

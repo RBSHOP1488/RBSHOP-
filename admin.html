@@ -183,7 +183,7 @@ button:disabled:hover{transform:none;filter:none}
 
 <section class="card">
           <h2>Каталог юнитов</h2>
-          <div class="toolbar"><input id="unitSearch" placeholder="Поиск по названию..."><select id="gameFilter"><option value="all">Все каталоги</option><option value="bloxfruits">Blox Fruits</option></select><select id="stockFilter"><option value="all">Любое наличие</option><option value="yes">В наличии</option><option value="no">Нет в наличии</option></select></div>
+          <div class="toolbar"><input id="unitSearch" placeholder="Поиск товара: фрукт, gamepass..."><select id="rarityFilter"><option value="all">Все типы товаров</option><option value="Permanent">Permanent</option><option value="Physical">Physical</option><option value="Special">Special</option><option value="Gamepass">Gamepass</option></select><select id="stockFilter"><option value="all">Любое наличие</option><option value="yes">В наличии</option><option value="no">Нет в наличии</option></select></div>
           <div class="import-row"><button id="autoImportUnitsBtn" type="button">Загрузить весь каталог Blox Fruits</button><input id="unitsImportFile" type="file" accept=".json,application/json"><button id="importUnitsBtn" type="button">Импортировать JSON в Blox Fruits</button></div><p class="import-note">Все товары, включая Gamepass, добавляются в каталог Blox Fruits. Для Gamepass выбери тип товара Gamepass. Цены пустые, наличие выключено.</p>
           <div id="units"><div class="empty">Загрузка каталога...</div></div>
         </section>
@@ -222,8 +222,9 @@ async function loadUnits(){
  allUnits=data||[];renderUnits();$("statUnits").textContent=allUnits.length;$("statAvailable").textContent=allUnits.filter(u=>u.availability).length;
 }
 function renderUnits(){
- const q=$("unitSearch").value.trim().toLowerCase(),g=$("gameFilter").value;
- const stock=$("stockFilter").value;const list=allUnits.filter(u=>(g==="all"||(u.game||"bloxfruits")===g)&&(stock==="all"||(stock==="yes"&&!!u.availability)||(stock==="no"&&!u.availability))&&(u.name||"").toLowerCase().includes(q));
+ const q=$("unitSearch").value.trim().toLowerCase();
+ const rarity=$("rarityFilter").value;
+ const stock=$("stockFilter").value;const list=allUnits.filter(u=>(rarity==="all"||(u.rarity||"")===rarity)&&(stock==="all"||(stock==="yes"&&!!u.availability)||(stock==="no"&&!u.availability))&&[u.name,u.rarity,u.description].some(v=>(v||"").toLowerCase().includes(q)));
  const box=$("units");box.innerHTML="";
  if(!list.length){box.innerHTML='<div class="empty">Юниты не найдены.</div>';return}
  list.forEach(u=>{
@@ -240,7 +241,7 @@ function renderUnits(){
   actions.append(toggle,edit,del);card.appendChild(actions);box.appendChild(card);
  });
 }
-$("unitSearch").addEventListener("input",renderUnits);$("gameFilter").addEventListener("change",renderUnits);$("stockFilter").addEventListener("change",renderUnits);
+$("unitSearch").addEventListener("input",renderUnits);$("rarityFilter").addEventListener("change",renderUnits);$("stockFilter").addEventListener("change",renderUnits);
 document.querySelectorAll(".game-choice [data-game]").forEach(b=>b.onclick=()=>selectGame(b.dataset.game));
 $("cancelEdit").onclick=resetForm;
 

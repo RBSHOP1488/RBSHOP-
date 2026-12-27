@@ -98,11 +98,6 @@ button:disabled:hover{transform:none;filter:none}
         <h2 id="formTitle">＋ Добавить юнита</h2>
         <div class="muted">Выбери каталог, заполни данные и сохрани товар.</div>
         <label>Каталог</label>
-        <div class="game-choice">
-          <button type="button" class="active" data-game="bloxfruits">Blox Fruits</button>
-          <button type="button" data-game="gamepass">Gamepass</button>
-          
-        </div>
         <div class="form-grid">
           <div class="full"><label for="name">Название юнита *</label><input id="name" placeholder="Например, Titan Cameraman"></div>
           <div class="full"><label for="rarity">Тип товара *</label><select id="rarity"><option value="Permanent">Permanent</option><option value="Physical">Physical</option><option value="Special">Special</option><option value="Gamepass">Gamepass</option></select></div>
@@ -185,8 +180,8 @@ button:disabled:hover{transform:none;filter:none}
 
 <section class="card">
           <h2>Каталог юнитов</h2>
-          <div class="toolbar"><input id="unitSearch" placeholder="Поиск по названию..."><select id="gameFilter"><option value="all">Все каталоги</option><option value="bloxfruits">Blox Fruits</option><option value="gamepass">Gamepass</option></select><select id="stockFilter"><option value="all">Любое наличие</option><option value="yes">В наличии</option><option value="no">Нет в наличии</option></select></div>
-          <div class="import-row"><button id="autoImportUnitsBtn" type="button" disabled title="Автоимпорт будет добавлен после подготовки каталога">Автоимпорт Blox Fruits — скоро</button><input id="unitsImportFile" type="file" accept=".json,application/json"><button id="importUnitsBtn" type="button">Импортировать JSON в Blox Fruits</button></div><p class="import-note">JSON может содержать товары с game: "bloxfruits" или game: "gamepass". Если game не указан, товар попадёт в Blox Fruits. Цены пустые, наличие выключено.</p>
+          <div class="toolbar"><input id="unitSearch" placeholder="Поиск по названию..."><select id="gameFilter"><option value="all">Все каталоги</option><option value="bloxfruits">Blox Fruits</option></select><select id="stockFilter"><option value="all">Любое наличие</option><option value="yes">В наличии</option><option value="no">Нет в наличии</option></select></div>
+          <div class="import-row"><button id="autoImportUnitsBtn" type="button" disabled title="Автоимпорт будет добавлен после подготовки каталога">Автоимпорт Blox Fruits — скоро</button><input id="unitsImportFile" type="file" accept=".json,application/json"><button id="importUnitsBtn" type="button">Импортировать JSON в Blox Fruits</button></div><p class="import-note">Все товары, включая Gamepass, добавляются в каталог Blox Fruits. Для Gamepass выбери тип товара Gamepass. Цены пустые, наличие выключено.</p>
           <div id="units"><div class="empty">Загрузка каталога...</div></div>
         </section>
 
@@ -199,14 +194,13 @@ const SUPABASE_URL="https://xkyjsrsijebtvdwlvval.supabase.co";
 const SUPABASE_KEY="sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-let activeGame="bloxfruits", editingId=null, allUnits=[], allOrders=[];
+let editingId=null, allUnits=[], allOrders=[];
 const fields=["name","rarity","description","image","price_uah","price_rub","price_usd"];
 
 function say(message){$("status").textContent=message}
 function priceValue(id){const raw=$(id).value.trim();if(!raw)return null;const n=Number(raw);if(!Number.isFinite(n)||n<0)throw new Error("Цена должна быть неотрицательным числом.");return n}
-function selectGame(game){activeGame=game;document.querySelectorAll("[data-game]").forEach(b=>b.classList.toggle("active",b.dataset.game===game))}
 function resetForm(){editingId=null;fields.forEach(id=>$(id).value="");$("availability").value="true";$("formTitle").textContent="＋ Добавить юнита";$("saveBtn").textContent="Добавить юнита";$("cancelEdit").classList.add("hidden")}
-function startEdit(u){editingId=u.id;selectGame(u.game||"bloxfruits");$("name").value=u.name||"";$("rarity").value=u.rarity||"";$("description").value=u.description||"";$("image").value=u.image_url||"";$("availability").value=String(!!u.availability);$("price_uah").value=u.price_uah??"";$("price_rub").value=u.price_rub??"";$("price_usd").value=u.price_usd??"";$("formTitle").textContent="✎ Редактировать юнита";$("saveBtn").textContent="Сохранить изменения";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})}
+function startEdit(u){editingId=u.id;$("name").value=u.name||"";$("rarity").value=u.rarity||"";$("description").value=u.description||"";$("image").value=u.image_url||"";$("availability").value=String(!!u.availability);$("price_uah").value=u.price_uah??"";$("price_rub").value=u.price_rub??"";$("price_usd").value=u.price_usd??"";$("formTitle").textContent="✎ Редактировать юнита";$("saveBtn").textContent="Сохранить изменения";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})}
 
 async function checkAdmin(){
  const {data:{user}}=await db.auth.getUser();
@@ -252,12 +246,12 @@ $("saveBtn").onclick=async()=>{
  if(!name){say("Введи название юнита.");return}
  if(!rarity){say("Напиши редкость юнита.");return}
  let price_uah,price_rub,price_usd;try{price_uah=priceValue("price_uah");price_rub=priceValue("price_rub");price_usd=priceValue("price_usd")}catch(e){say(e.message);return}
- const record={name,rarity,description:$("description").value.trim(),image_url:$("image").value.trim()||null,availability:$("availability").value==="true",price_uah,price_rub,price_usd,game:activeGame};
+ const record={name,rarity,description:$("description").value.trim(),image_url:$("image").value.trim()||null,availability:$("availability").value==="true",price_uah,price_rub,price_usd,game:"bloxfruits"};
  const btn=$("saveBtn");btn.disabled=true;btn.textContent="Сохранение...";
  const result=editingId?await db.from("units").update(record).eq("id",editingId):await db.from("units").insert([record]);
  btn.disabled=false;btn.textContent=editingId?"Сохранить изменения":"Добавить юнита";
  if(result.error){say("Ошибка сохранения: "+result.error.message);return}
- say(editingId?"Изменения сохранены.":"Товар добавлен в "+(activeGame==="gamepass"?"Gamepass":"Blox Fruits")+".");resetForm();await loadUnits();
+ say(editingId?"Изменения сохранены.":"Товар добавлен в Blox Fruits.");resetForm();await loadUnits();
 };
 async function deleteUnit(id){if(!confirm("Точно удалить этого юнита?"))return;const {error}=await db.from("units").delete().eq("id",id);if(error){say("Ошибка удаления: "+error.message);return}say("Юнит удалён.");await loadUnits()}
 
@@ -278,8 +272,8 @@ async function importUnitRows(rows){
    rarity:String(x.rarity||x.category||"").trim(),
    description:String(x.description||"").trim(),
    image_url:String(x.image_url||x.image||x.imageUrl||"").trim()||null,
-   availability:false,price_uah:null,price_rub:null,price_usd:null,game:String(x.game||"bloxfruits").trim().toLowerCase()
- })).filter(x=>x.name && ["bloxfruits","gamepass"].includes(x.game));
+   availability:false,price_uah:null,price_rub:null,price_usd:null,game:"bloxfruits"
+ })).filter(x=>x.name);
  if(!clean.length){say("В файле не найдено предметов с названием.");return}
  const existing=new Set(allUnits.map(u=>(String(u.game||"bloxfruits")+"|"+(u.name||"").trim().toLowerCase())));
  const fresh=clean.filter(x=>!existing.has(x.game+"|"+x.name.toLowerCase()));

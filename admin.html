@@ -273,14 +273,14 @@ async function importUnitRows(rows){
    description:String(x.description||"").trim(),
    image_url:String(x.image_url||x.image||x.imageUrl||"").trim()||null,
    availability:false,price_uah:null,price_rub:null,price_usd:null,game:"bloxfruits"
- })).filter(x=>x.name);
- if(!clean.length){say("В файле не найдено предметов с названием.");return}
- const existing=new Set(allUnits.map(u=>(String(u.game||"bloxfruits")+"|"+(u.name||"").trim().toLowerCase())));
- const fresh=clean.filter(x=>!existing.has(x.game+"|"+x.name.toLowerCase()));
- const unique=[];const seen=new Set();
- for(const x of fresh){const k=x.name.toLowerCase();if(!seen.has(k)){seen.add(k);unique.push(x)}}
+ })).filter(x=>x.name && ["Permanent","Physical","Special","Gamepass"].includes(x.rarity));
+ if(!clean.length){say("В файле не найдено предметов с названием и типом.");return}
+ const key=x=>String(x.rarity||"").toLowerCase()+"|"+String(x.name||"").trim().toLowerCase();
+ const seen=new Set(allUnits.map(key));
+ const unique=[];
+ for(const x of clean){const k=key(x);if(!seen.has(k)){seen.add(k);unique.push(x)}}
  if(!unique.length){say("Новых юнитов нет: такие названия уже есть в Blox Fruits.");return}
- if(!confirm("Добавить "+unique.length+" новых товаров в выбранные каталоги? Цены будут пустыми, наличие выключено."))return;
+ if(!confirm("Добавить "+unique.length+" новых карточек в каталог Blox Fruits? Цены будут пустыми, наличие выключено."))return;
  const btn=$("importUnitsBtn"),autoBtn=$("autoImportUnitsBtn");btn.disabled=true;autoBtn.disabled=true;
  try{
   let done=0;
@@ -303,14 +303,14 @@ $("importUnitsBtn").onclick=async()=>{
 $("autoImportUnitsBtn").onclick=async()=>{
  const btn=$("autoImportUnitsBtn");btn.disabled=true;btn.textContent="Загружаю список...";
  try{
-  throw new Error("Автоимпорт старого каталога отключён. Загрузи JSON с предметами Blox Fruits.");
+  
   const response=await fetch("https://raw.githubusercontent.com/RBSHOP1488/RBSHOP-/main/data/blox-fruits.json",{cache:"no-store"});
   if(!response.ok)throw new Error("GitHub вернул ошибку "+response.status);
   const rows=await response.json();
   say("Список получен: "+rows.length+" записей. Подготавливаю импорт...");
   await importUnitRows(rows);
  }catch(e){say("Не удалось загрузить список автоматически: "+e.message+". Попробуй обновить страницу.")}
- finally{btn.disabled=false;btn.textContent="Загрузить 190 юнитов автоматически"}
+ finally{btn.disabled=false;btn.textContent="Загрузить весь каталог Blox Fruits"}
 };
 
 async function loadOrders(){

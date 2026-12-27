@@ -892,6 +892,12 @@ button:active:not(:disabled){transform:translateY(1px)!important;filter:brightne
   #openCart{min-height:49px!important}
 }
 
+/* DISCOUNT PRICE PRESENTATION */
+.price-lines{display:grid;gap:5px;margin-top:5px}
+.sale-old{position:relative;display:inline-block;color:#e8e2ef;opacity:.9;margin-right:7px;font-size:.94em}
+.sale-old:after{content:"";position:absolute;left:-3px;right:-3px;top:52%;height:7px;border-top:2px solid #ef4444;border-radius:50%;transform:rotate(-8deg);pointer-events:none}
+.sale-now{display:inline-block;color:#ff626d;font-weight:900;font-size:1.08em;text-shadow:0 0 12px #ef444422}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -1319,12 +1325,21 @@ function render() {
 
     const prices = document.createElement("div");
     prices.className = "unit-prices";
+    const priceLine = (flag, current, previous, suffix, prefix = "") => {
+      if (current == null) return `${flag} Не указана`;
+      const now = Number(current), was = Number(previous);
+      const currentText = prefix + now.toFixed(2) + suffix;
+      if (Number.isFinite(was) && was > now && now > 0) {
+        return `${flag} <span class="sale-old">${prefix}${was.toFixed(2)}${suffix}</span> <span class="sale-now">${currentText}</span>`;
+      }
+      return `${flag} ${currentText}`;
+    };
     prices.innerHTML = `
-      <strong>Цена:</strong><br>
-      🇺🇦 ${unit.price_uah != null ? Number(unit.price_uah).toFixed(2) + " грн" : "Не указана"}<br>
-      🇷🇺 ${unit.price_rub != null ? Number(unit.price_rub).toFixed(2) + " ₽" : "Не указана"}<br>
-      🇺🇸 ${unit.price_usd != null ? "$" + Number(unit.price_usd).toFixed(2) : "Не указана"}
-    `;
+      <strong>Цена:</strong><div class="price-lines">
+      <div>${priceLine("🇺🇦",unit.price_uah,unit.old_price_uah," грн")}</div>
+      <div>${priceLine("🇷🇺",unit.price_rub,unit.old_price_rub," ₽")}</div>
+      <div>${priceLine("🇺🇸",unit.price_usd,unit.old_price_usd,"","$")}</div>
+      </div>`;
 
     const availability = document.createElement("p");
     availability.className = "unit-availability";
@@ -1355,7 +1370,7 @@ async function loadUnits() {
 
   const { data, error } = await supabaseClient
     .from("units")
-    .select("id, name, rarity, description, image_url, availability, price_uah, price_rub, price_usd, game");
+    .select("id, name, rarity, description, image_url, availability, price_uah, price_rub, price_usd, old_price_uah, old_price_rub, old_price_usd, game");
   if (error) {
     console.log("Ошибка Supabase:", error);
     grid.innerHTML =

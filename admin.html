@@ -94,8 +94,8 @@ button:disabled:hover{transform:none;filter:none}
     </div>
 
     <section class="card section" id="catalogFiltersCard">
-      <h2>🎚️ Управление фильтрами TTD</h2>
-      <p class="muted">Фильтр «Все» закреплён первым. Остальные можно добавлять, удалять и переставлять. Юниты распределяются автоматически по совпадению редкости. LEGACY TTD не изменяется.</p>
+      <h2>🎚️ Управление фильтрами Blox Fruits</h2>
+      <p class="muted">Фильтры каталога Blox Fruits. Их можно добавлять, удалять и переставлять.</p>
       <div class="form-grid">
         <div class="full"><label for="newCatalogFilter">Название нового фильтра</label><input id="newCatalogFilter" placeholder="Например, Exclusive"></div>
       </div>
@@ -110,7 +110,7 @@ button:disabled:hover{transform:none;filter:none}
         <div class="muted">Выбери каталог, заполни данные и сохрани товар.</div>
         <label>Каталог</label>
         <div class="game-choice">
-          <button type="button" class="active" data-game="ttd">TTD</button>
+          <button type="button" class="active" data-game="ttd">Blox Fruits</button>
           <button type="button" data-game="legacy">LEGACY TTD</button>
         </div>
         <div class="form-grid">
@@ -137,8 +137,8 @@ button:disabled:hover{transform:none;filter:none}
     </div>
 
 <section class="card section" id="sellerSubmissionsCard">
-  <h2>🏪 Заявки продавцов TTD</h2>
-  <p class="muted">Одобренные юниты публикуются только в TTD. LEGACY не затрагивается.</p>
+  <h2>🏪 Заявки продавцов Blox Fruits</h2>
+  <p class="muted">Одобренные предметы публикуются в каталоге Blox Fruits.</p>
   <button class="secondary" id="refreshSellerSubmissions" type="button">Обновить заявки продавцов</button>
   <div id="sellerSubmissions" style="margin-top:14px"><div class="empty">Загрузка...</div></div>
 </section>
@@ -195,8 +195,8 @@ button:disabled:hover{transform:none;filter:none}
 
 <section class="card">
           <h2>Каталог юнитов</h2>
-          <div class="toolbar"><input id="unitSearch" placeholder="Поиск по названию..."><select id="gameFilter"><option value="all">Все каталоги</option><option value="ttd">TTD</option><option value="legacy">LEGACY TTD</option></select><select id="stockFilter"><option value="all">Любое наличие</option><option value="yes">В наличии</option><option value="no">Нет в наличии</option></select></div>
-          <div class="import-row"><button id="autoImportUnitsBtn" type="button">Загрузить 190 юнитов автоматически</button><input id="unitsImportFile" type="file" accept=".json,application/json"><button id="importUnitsBtn" type="button">Импортировать JSON в TTD</button></div><p class="import-note">Импорт добавляет только новые юниты с редкостью Exclusive, Celestial или Ultimate в TTD. LEGACY TTD не затрагивается. Цены пустые, наличие выключено.</p>
+          <div class="toolbar"><input id="unitSearch" placeholder="Поиск по названию..."><select id="gameFilter"><option value="bloxfruits">Blox Fruits</option></select><select id="stockFilter"><option value="all">Любое наличие</option><option value="yes">В наличии</option><option value="no">Нет в наличии</option></select></div>
+          <div class="import-row"><button id="autoImportUnitsBtn" type="button">Загрузить 190 юнитов автоматически</button><input id="unitsImportFile" type="file" accept=".json,application/json"><button id="importUnitsBtn" type="button">Импортировать JSON в Blox Fruits</button></div><p class="import-note">Импорт добавляет только новые юниты с редкостью Exclusive, Celestial или Ultimate в Blox Fruits. LEGACY TTD не затрагивается. Цены пустые, наличие выключено.</p>
           <div id="units"><div class="empty">Загрузка каталога...</div></div>
         </section>
 
@@ -209,14 +209,14 @@ const SUPABASE_URL="https://xkyjsrsijebtvdwlvval.supabase.co";
 const SUPABASE_KEY="sb_publishable_Dc-INmsGdYYUZP85fw02VQ_DPvfb8Gu";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-let activeGame="ttd", editingId=null, allUnits=[], allOrders=[];
+let activeGame="bloxfruits", editingId=null, allUnits=[], allOrders=[];
 const fields=["name","rarity","description","image","price_uah","price_rub","price_usd"];
 
 function say(message){$("status").textContent=message}
 function priceValue(id){const raw=$(id).value.trim();if(!raw)return null;const n=Number(raw);if(!Number.isFinite(n)||n<0)throw new Error("Цена должна быть неотрицательным числом.");return n}
 function selectGame(game){activeGame=game;document.querySelectorAll("[data-game]").forEach(b=>b.classList.toggle("active",b.dataset.game===game))}
 function resetForm(){editingId=null;fields.forEach(id=>$(id).value="");$("availability").value="true";$("formTitle").textContent="＋ Добавить юнита";$("saveBtn").textContent="Добавить юнита";$("cancelEdit").classList.add("hidden")}
-function startEdit(u){editingId=u.id;selectGame(u.game||"ttd");$("name").value=u.name||"";$("rarity").value=u.rarity||"";$("description").value=u.description||"";$("image").value=u.image_url||"";$("availability").value=String(!!u.availability);$("price_uah").value=u.price_uah??"";$("price_rub").value=u.price_rub??"";$("price_usd").value=u.price_usd??"";$("formTitle").textContent="✎ Редактировать юнита";$("saveBtn").textContent="Сохранить изменения";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})}
+function startEdit(u){editingId=u.id;selectGame(u.game||"bloxfruits");$("name").value=u.name||"";$("rarity").value=u.rarity||"";$("description").value=u.description||"";$("image").value=u.image_url||"";$("availability").value=String(!!u.availability);$("price_uah").value=u.price_uah??"";$("price_rub").value=u.price_rub??"";$("price_usd").value=u.price_usd??"";$("formTitle").textContent="✎ Редактировать юнита";$("saveBtn").textContent="Сохранить изменения";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})}
 
 async function checkAdmin(){
  const {data:{user}}=await db.auth.getUser();
@@ -232,11 +232,11 @@ let catalogFilters=[];
 async function loadCatalogFilters(){
  const box=$("catalogFiltersList");
  box.innerHTML='<div class="empty">Загрузка...</div>';
- const {data,error}=await db.from("catalog_filters").select("id,label,position").eq("game","ttd").order("position",{ascending:true});
+ const {data,error}=await db.from("catalog_filters").select("id,label,position").eq("game","bloxfruits").order("position",{ascending:true});
  if(error){box.innerHTML='<div class="empty">Ошибка загрузки. Проверь, что SQL для catalog_filters выполнен.</div>';$("catalogFiltersStatus").textContent=error.message;return}
  catalogFilters=data||[];
  if(!catalogFilters.length){
-  const defaults=["Exclusive","Celestial","Ultimate"].map((label,position)=>({game:"ttd",label,position}));
+  const defaults=["Exclusive","Celestial","Ultimate"].map((label,position)=>({game:"bloxfruits",label,position}));
   const seeded=await db.from("catalog_filters").insert(defaults).select("id,label,position");
   if(!seeded.error)catalogFilters=seeded.data||[];
  }
@@ -272,7 +272,7 @@ $("addCatalogFilterBtn").onclick=async()=>{
  const label=$("newCatalogFilter").value.trim();
  if(!label){$("catalogFiltersStatus").textContent="Введи название фильтра.";return}
  if(label.toLowerCase()==="все"||catalogFilters.some(f=>f.label.toLowerCase()===label.toLowerCase())){$("catalogFiltersStatus").textContent="Такой фильтр уже существует или зарезервирован.";return}
- const {data,error}=await db.from("catalog_filters").insert({game:"ttd",label,position:catalogFilters.length}).select("id,label,position").single();
+ const {data,error}=await db.from("catalog_filters").insert({game:"bloxfruits",label,position:catalogFilters.length}).select("id,label,position").single();
  if(error){$("catalogFiltersStatus").textContent="Ошибка: "+error.message;return}
  catalogFilters.push(data);$("newCatalogFilter").value="";renderCatalogFilters();$("catalogFiltersStatus").textContent="Фильтр добавлен.";
 };
@@ -353,7 +353,7 @@ async function importUnitRows(rows){
    availability:false,price_uah:null,price_rub:null,price_usd:null,game:"ttd"
  })).filter(x=>x.name&&allowedRarities.has(x.rarity.toLowerCase()));
  if(!clean.length){say("В файле нет юнитов с редкостью Exclusive, Celestial или Ultimate.");return}
- const existing=new Set(allUnits.filter(u=>(u.game||"ttd")==="ttd").map(u=>(u.name||"").trim().toLowerCase()));
+ const existing=new Set(allUnits.filter(u=>(u.game||"ttd")==="bloxfruits").map(u=>(u.name||"").trim().toLowerCase()));
  const fresh=clean.filter(x=>!existing.has(x.name.toLowerCase()));
  const unique=[];const seen=new Set();
  for(const x of fresh){const k=x.name.toLowerCase();if(!seen.has(k)){seen.add(k);unique.push(x)}}
@@ -565,7 +565,7 @@ async function loadSellerSubmissions(){
  });
 }
 async function reviewSellerSubmission(id,action,note,button){
- if(action==="approve"&&!confirm("Опубликовать этот юнит в каталоге TTD?"))return;
+ if(action==="approve"&&!confirm("Опубликовать этот юнит в каталоге Blox Fruits?"))return;
  if(action==="reject"&&!confirm("Отклонить заявку?"))return;
  button.disabled=true;let result;
  if(action==="approve") result=await db.rpc("approve_seller_submission",{submission_id:id});

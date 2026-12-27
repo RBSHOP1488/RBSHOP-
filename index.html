@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b0712">
-<title>RBSHOP — TTD Universe</title>
+<title>RBSHOP — Blox Fruits Marketplace</title>
 
 <style>
 * {
@@ -836,7 +836,7 @@ header .menu-btn{display:inline-flex!important;align-items:center!important;just
 </span>
 </h1>
   
-  <p>Explore the Toilet Tower Defense Universe</p>
+  <p>Explore the Blox Fruits Universe</p>
   <p>Твой фан-каталог игровых юнитов.</p>
   <a href="#catalog" class="btn">ОТКРЫТЬ КАТАЛОГ</a>
 </section>
@@ -972,7 +972,7 @@ header .menu-btn{display:inline-flex!important;align-items:center!important;just
  </section> 
 <footer>
   <div class="logo">RBSHOP</div>
-  <p>Toilet Tower Defense Fan Project</p>
+  <p>Blox Fruits Fan Project</p>
   <p>Неофициальный фан-проект, не связанный с Roblox.</p>
   <p>© 2026 RBSHOP</p>
 </footer>
@@ -1132,7 +1132,7 @@ const supabaseClient = window.supabase.createClient(
 
 let units = [];
 let activeFilter = "Все";
-let activeGame = "ttd";
+let activeGame = "bloxfruits";
 let catalogFilterLabels=["Exclusive","Celestial","Ultimate"];
 const filtersBox=document.getElementById("catalogFilters");
 const legacyFiltersHTML='<button class="active" data-filter="Все">Все</button><button data-filter="Mythic">Mythic</button><button data-filter="Godly">Godly</button><button data-filter="Legendary">Legendary</button>';
@@ -1141,7 +1141,7 @@ async function showCatalogFilters(game){
   if(game==="legacy"){
     filtersBox.innerHTML=legacyFiltersHTML;
   }else{
-    const {data,error}=await supabaseClient.from("catalog_filters").select("label,position").eq("game","ttd").order("position",{ascending:true});
+    const {data,error}=await supabaseClient.from("catalog_filters").select("label,position").eq("game","bloxfruits").order("position",{ascending:true});
     if(!error && data && data.length) catalogFilterLabels=data.map(x=>x.label);
     filtersBox.innerHTML='<button class="active" data-filter="Все">Все</button>'+catalogFilterLabels.map(label=>'<button data-filter="'+String(label).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'">'+String(label).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</button>').join("");
   }
@@ -1157,7 +1157,7 @@ function render() {
   const query = search.value.toLowerCase();
 
   const result = units.filter(unit => {
-    const unitGame = unit.game || "ttd";
+    const unitGame = unit.game || "bloxfruits";
 
     return unitGame === activeGame &&
       unit.name.toLowerCase().includes(query) &&
@@ -1265,7 +1265,7 @@ async function loadUnits() {
   render();
 }
 
-// ПЕРЕКЛЮЧЕНИЕ МЕЖДУ TTD И LEGACY TTD
+// КАТАЛОГ BLOX FRUITS
 document.querySelectorAll(".game-tab").forEach(button => {
   button.addEventListener("click", async () => {
     activeGame = button.dataset.game;

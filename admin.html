@@ -110,8 +110,8 @@ button:disabled:hover{transform:none;filter:none}
         <div class="muted">Выбери каталог, заполни данные и сохрани товар.</div>
         <label>Каталог</label>
         <div class="game-choice">
-          <button type="button" class="active" data-game="ttd">Blox Fruits</button>
-          <button type="button" data-game="legacy">LEGACY TTD</button>
+          <button type="button" class="active" data-game="bloxfruits">Blox Fruits</button>
+          
         </div>
         <div class="form-grid">
           <div class="full"><label for="name">Название юнита *</label><input id="name" placeholder="Например, Titan Cameraman"></div>
@@ -196,7 +196,7 @@ button:disabled:hover{transform:none;filter:none}
 <section class="card">
           <h2>Каталог юнитов</h2>
           <div class="toolbar"><input id="unitSearch" placeholder="Поиск по названию..."><select id="gameFilter"><option value="bloxfruits">Blox Fruits</option></select><select id="stockFilter"><option value="all">Любое наличие</option><option value="yes">В наличии</option><option value="no">Нет в наличии</option></select></div>
-          <div class="import-row"><button id="autoImportUnitsBtn" type="button">Загрузить 190 юнитов автоматически</button><input id="unitsImportFile" type="file" accept=".json,application/json"><button id="importUnitsBtn" type="button">Импортировать JSON в Blox Fruits</button></div><p class="import-note">Импорт добавляет только новые юниты с редкостью Exclusive, Celestial или Ultimate в Blox Fruits. LEGACY TTD не затрагивается. Цены пустые, наличие выключено.</p>
+          <div class="import-row"><input id="unitsImportFile" type="file" accept=".json,application/json"><button id="importUnitsBtn" type="button">Импортировать JSON в Blox Fruits</button></div><p class="import-note">Импорт добавляет только новые юниты с редкостью Exclusive, Celestial или Ultimate в Blox Fruits. архив не затрагивается. Цены пустые, наличие выключено.</p>
           <div id="units"><div class="empty">Загрузка каталога...</div></div>
         </section>
 
@@ -298,7 +298,7 @@ async function loadUnits(){
 }
 function renderUnits(){
  const q=$("unitSearch").value.trim().toLowerCase(),g=$("gameFilter").value;
- const stock=$("stockFilter").value;const list=allUnits.filter(u=>(g==="all"||(u.game||"ttd")===g)&&(stock==="all"||(stock==="yes"&&!!u.availability)||(stock==="no"&&!u.availability))&&(u.name||"").toLowerCase().includes(q));
+ const stock=$("stockFilter").value;const list=allUnits.filter(u=>(g==="all"||(u.game||"bloxfruits")===g)&&(stock==="all"||(stock==="yes"&&!!u.availability)||(stock==="no"&&!u.availability))&&(u.name||"").toLowerCase().includes(q));
  const box=$("units");box.innerHTML="";
  if(!list.length){box.innerHTML='<div class="empty">Юниты не найдены.</div>';return}
  list.forEach(u=>{
@@ -306,7 +306,7 @@ function renderUnits(){
   if(u.image_url){const img=document.createElement("img");img.src=u.image_url;img.alt="";img.onerror=()=>img.style.display="none";card.appendChild(img)}
   const info=document.createElement("div");info.className="unit-info";
   const title=document.createElement("div");title.className="unit-title";title.textContent=(u.name||"Без названия")+" — "+(u.rarity||"Без редкости");
-  const meta=document.createElement("div");meta.className="meta";meta.textContent=((u.game||"ttd")==="legacy"?"LEGACY TTD":"TTD")+" • "+(u.availability?"В наличии":"Нет в наличии")+"\n"+(u.price_uah??"—")+" ₴ | "+(u.price_rub??"—")+" ₽ | "+(u.price_usd??"—")+" $";
+  const meta=document.createElement("div");meta.className="meta";meta.textContent="Blox Fruits"+" • "+(u.availability?"В наличии":"Нет в наличии")+"\n"+(u.price_uah??"—")+" ₴ | "+(u.price_rub??"—")+" ₽ | "+(u.price_usd??"—")+" $";
   info.append(title,meta);card.appendChild(info);
   const actions=document.createElement("div");actions.className="unit-actions";
   const edit=document.createElement("button");edit.className="secondary";edit.textContent="Изменить";edit.onclick=()=>startEdit(u);
@@ -350,15 +350,15 @@ async function importUnitRows(rows){
    rarity:String(x.rarity||x.category||"").trim(),
    description:String(x.description||"").trim(),
    image_url:String(x.image_url||x.image||x.imageUrl||"").trim()||null,
-   availability:false,price_uah:null,price_rub:null,price_usd:null,game:"ttd"
+   availability:false,price_uah:null,price_rub:null,price_usd:null,game:"bloxfruits"
  })).filter(x=>x.name&&allowedRarities.has(x.rarity.toLowerCase()));
  if(!clean.length){say("В файле нет юнитов с редкостью Exclusive, Celestial или Ultimate.");return}
  const existing=new Set(allUnits.filter(u=>(u.game||"ttd")==="bloxfruits").map(u=>(u.name||"").trim().toLowerCase()));
  const fresh=clean.filter(x=>!existing.has(x.name.toLowerCase()));
  const unique=[];const seen=new Set();
  for(const x of fresh){const k=x.name.toLowerCase();if(!seen.has(k)){seen.add(k);unique.push(x)}}
- if(!unique.length){say("Новых юнитов нет: такие названия уже есть в TTD.");return}
- if(!confirm("Добавить "+unique.length+" новых юнитов только в TTD? Цены будут пустыми, наличие выключено."))return;
+ if(!unique.length){say("Новых юнитов нет: такие названия уже есть в Blox Fruits.");return}
+ if(!confirm("Добавить "+unique.length+" новых юнитов только в Blox Fruits? Цены будут пустыми, наличие выключено."))return;
  const btn=$("importUnitsBtn"),autoBtn=$("autoImportUnitsBtn");btn.disabled=true;autoBtn.disabled=true;
  try{
   let done=0;
@@ -368,7 +368,7 @@ async function importUnitRows(rows){
    if(error)throw new Error("Добавлено "+done+" из "+unique.length+". Ошибка: "+error.message);
    done+=batch.length;
   }
-  say("Импорт завершён: добавлено "+done+" юнитов в TTD. Цены пустые, наличие выключено.");
+  say("Импорт завершён: добавлено "+done+" предметов в Blox Fruits. Цены пустые, наличие выключено.");
   $("unitsImportFile").value="";await loadUnits();
  }catch(e){say("Импорт остановлен. "+e.message);await loadUnits()}
  finally{btn.disabled=false;autoBtn.disabled=false}
@@ -381,7 +381,8 @@ $("importUnitsBtn").onclick=async()=>{
 $("autoImportUnitsBtn").onclick=async()=>{
  const btn=$("autoImportUnitsBtn");btn.disabled=true;btn.textContent="Загружаю список...";
  try{
-  const response=await fetch("https://raw.githubusercontent.com/RBSHOP1488/RBSHOP-/main/data/ttd-units.json",{cache:"no-store"});
+  throw new Error("Автоимпорт старого каталога отключён. Загрузи JSON с предметами Blox Fruits.");
+  const response=await fetch("https://raw.githubusercontent.com/RBSHOP1488/RBSHOP-/main/data/blox-fruits.json",{cache:"no-store"});
   if(!response.ok)throw new Error("GitHub вернул ошибку "+response.status);
   const rows=await response.json();
   say("Список получен: "+rows.length+" записей. Подготавливаю импорт...");

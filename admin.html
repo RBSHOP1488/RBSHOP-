@@ -100,6 +100,7 @@ button:disabled:hover{transform:none;filter:none}
         <label>Каталог</label>
         <div class="game-choice">
           <button type="button" class="active" data-game="bloxfruits">Blox Fruits</button>
+          <button type="button" data-game="gamepass">Gamepass</button>
           
         </div>
         <div class="form-grid">
@@ -184,8 +185,8 @@ button:disabled:hover{transform:none;filter:none}
 
 <section class="card">
           <h2>Каталог юнитов</h2>
-          <div class="toolbar"><input id="unitSearch" placeholder="Поиск по названию..."><select id="gameFilter"><option value="bloxfruits">Blox Fruits</option></select><select id="stockFilter"><option value="all">Любое наличие</option><option value="yes">В наличии</option><option value="no">Нет в наличии</option></select></div>
-          <div class="import-row"><button id="autoImportUnitsBtn" type="button" disabled title="Автоимпорт будет добавлен после подготовки каталога">Автоимпорт Blox Fruits — скоро</button><input id="unitsImportFile" type="file" accept=".json,application/json"><button id="importUnitsBtn" type="button">Импортировать JSON в Blox Fruits</button></div><p class="import-note">Импорт добавляет только новые юниты с редкостью Exclusive, Celestial или Ultimate в Blox Fruits. архив не затрагивается. Цены пустые, наличие выключено.</p>
+          <div class="toolbar"><input id="unitSearch" placeholder="Поиск по названию..."><select id="gameFilter"><option value="all">Все каталоги</option><option value="bloxfruits">Blox Fruits</option><option value="gamepass">Gamepass</option></select><select id="stockFilter"><option value="all">Любое наличие</option><option value="yes">В наличии</option><option value="no">Нет в наличии</option></select></div>
+          <div class="import-row"><button id="autoImportUnitsBtn" type="button" disabled title="Автоимпорт будет добавлен после подготовки каталога">Автоимпорт Blox Fruits — скоро</button><input id="unitsImportFile" type="file" accept=".json,application/json"><button id="importUnitsBtn" type="button">Импортировать JSON в Blox Fruits</button></div><p class="import-note">JSON может содержать товары с game: "bloxfruits" или game: "gamepass". Если game не указан, товар попадёт в Blox Fruits. Цены пустые, наличие выключено.</p>
           <div id="units"><div class="empty">Загрузка каталога...</div></div>
         </section>
 
@@ -256,7 +257,7 @@ $("saveBtn").onclick=async()=>{
  const result=editingId?await db.from("units").update(record).eq("id",editingId):await db.from("units").insert([record]);
  btn.disabled=false;btn.textContent=editingId?"Сохранить изменения":"Добавить юнита";
  if(result.error){say("Ошибка сохранения: "+result.error.message);return}
- say(editingId?"Изменения сохранены.":"Юнит добавлен в "+("Blox Fruits")+".");resetForm();await loadUnits();
+ say(editingId?"Изменения сохранены.":"Товар добавлен в "+(activeGame==="gamepass"?"Gamepass":"Blox Fruits")+".");resetForm();await loadUnits();
 };
 async function deleteUnit(id){if(!confirm("Точно удалить этого юнита?"))return;const {error}=await db.from("units").delete().eq("id",id);if(error){say("Ошибка удаления: "+error.message);return}say("Юнит удалён.");await loadUnits()}
 
@@ -277,15 +278,15 @@ async function importUnitRows(rows){
    rarity:String(x.rarity||x.category||"").trim(),
    description:String(x.description||"").trim(),
    image_url:String(x.image_url||x.image||x.imageUrl||"").trim()||null,
-   availability:false,price_uah:null,price_rub:null,price_usd:null,game:"bloxfruits"
- })).filter(x=>x.name);
+   availability:false,price_uah:null,price_rub:null,price_usd:null,game:String(x.game||"bloxfruits").trim().toLowerCase()
+ })).filter(x=>x.name && ["bloxfruits","gamepass"].includes(x.game));
  if(!clean.length){say("В файле не найдено предметов с названием.");return}
- const existing=new Set(allUnits.filter(u=>(u.game||"bloxfruits")==="bloxfruits").map(u=>(u.name||"").trim().toLowerCase()));
- const fresh=clean.filter(x=>!existing.has(x.name.toLowerCase()));
+ const existing=new Set(allUnits.map(u=>(String(u.game||"bloxfruits")+"|"+(u.name||"").trim().toLowerCase())));
+ const fresh=clean.filter(x=>!existing.has(x.game+"|"+x.name.toLowerCase()));
  const unique=[];const seen=new Set();
  for(const x of fresh){const k=x.name.toLowerCase();if(!seen.has(k)){seen.add(k);unique.push(x)}}
  if(!unique.length){say("Новых юнитов нет: такие названия уже есть в Blox Fruits.");return}
- if(!confirm("Добавить "+unique.length+" новых юнитов только в Blox Fruits? Цены будут пустыми, наличие выключено."))return;
+ if(!confirm("Добавить "+unique.length+" новых товаров в выбранные каталоги? Цены будут пустыми, наличие выключено."))return;
  const btn=$("importUnitsBtn"),autoBtn=$("autoImportUnitsBtn");btn.disabled=true;autoBtn.disabled=true;
  try{
   let done=0;
@@ -295,7 +296,7 @@ async function importUnitRows(rows){
    if(error)throw new Error("Добавлено "+done+" из "+unique.length+". Ошибка: "+error.message);
    done+=batch.length;
   }
-  say("Импорт завершён: добавлено "+done+" предметов в Blox Fruits. Цены пустые, наличие выключено.");
+  say("Импорт завершён: добавлено "+done+" товаров. Цены пустые, наличие выключено.");
   $("unitsImportFile").value="";await loadUnits();
  }catch(e){say("Импорт остановлен. "+e.message);await loadUnits()}
  finally{btn.disabled=false;autoBtn.disabled=false}
